@@ -1,0 +1,1161 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Khedikar Jewellers</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Mukta:wght@400;500;700&family=Rozha+One&display=swap" rel="stylesheet">
+<style>
+/* Layout idea: left-aligned pages on jeweller's pink tissue paper; the one loud object is the
+   velvet rate board, the way a rate board hangs behind the counter in the shop. */
+:root{
+  --paper:#F6F2FB; --surface:#FFFFFF; --tissue:#E7DDF6; --line:#D9CCEC;
+  --ink:#1F1433; --muted:#5F5275; --gold:#8A3FA0; --velvet:#3D1A78;
+  --btn-bg:#3D1A78; --btn-ink:#F8F3FF;
+  --board-bg:#3D1A78; --board-ink:#F3ECFD; --board-gold:#F6D8C6; --board-line:rgba(233,213,255,.4);
+  --warn:#8A4B00; --warn-bg:#FCE9C8;
+  --display:"Rozha One","Mukta",Georgia,serif;
+  --body:"Mukta","Noto Sans Devanagari","Segoe UI",system-ui,sans-serif;
+  color-scheme:light;
+}
+@media (prefers-color-scheme:dark){
+  :root:not([data-theme="light"]){
+    --paper:#140C22; --surface:#1F1434; --tissue:#2C1D4A; --line:#3B2A5E;
+    --ink:#F1EBFA; --muted:#B9AACF; --gold:#DDB0F2; --velvet:#D8C7F7;
+    --btn-bg:#C9A8F5; --btn-ink:#1F1433;
+    --board-bg:#2E1560; --warn:#F5CF8B; --warn-bg:#4A3210;
+    color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --paper:#140C22; --surface:#1F1434; --tissue:#2C1D4A; --line:#3B2A5E;
+  --ink:#F1EBFA; --muted:#B9AACF; --gold:#DDB0F2; --velvet:#D8C7F7;
+  --btn-bg:#C9A8F5; --btn-ink:#1F1433;
+  --board-bg:#2E1560; --warn:#F5CF8B; --warn-bg:#4A3210;
+  color-scheme:dark;
+}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--paper);color:var(--ink);font-family:var(--body);font-size:17px;line-height:1.6}
+h1,h2,h3{font-family:var(--display);font-weight:400;line-height:1.15;margin:0;text-wrap:balance;color:var(--velvet)}
+h1{font-size:clamp(2.2rem,5.4vw,3.7rem)}
+h2{font-size:clamp(1.7rem,3.4vw,2.4rem)}
+h3{font-size:1.3rem}
+p{margin:0;max-width:62ch}
+a{color:var(--gold)}
+.mr{font-family:var(--display)}
+.muted{color:var(--muted)}
+.wrap{max-width:1120px;margin:0 auto;padding:0 20px}
+:focus-visible{outline:3px solid var(--gold);outline-offset:2px;border-radius:4px}
+
+/* header */
+.top{background:var(--surface);border-bottom:1px solid var(--line);position:sticky;top:0;z-index:20}
+.top-row{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:12px 0}
+.brand{display:flex;flex-direction:column;text-decoration:none;line-height:1.1}
+.brand b{font-family:var(--display);font-weight:400;font-size:1.55rem;color:var(--velvet)}
+.brand span{font-family:var(--display);font-size:.95rem;color:var(--gold)}
+.tabs{display:flex;gap:4px;overflow-x:auto;padding-bottom:8px;scrollbar-width:thin}
+.tabs a{white-space:nowrap;text-decoration:none;color:var(--ink);padding:6px 14px;border-radius:999px;font-weight:500}
+.tabs a:hover{background:var(--tissue)}
+.tabs a[aria-current="page"]{background:var(--velvet);color:var(--paper)}
+.btn{display:inline-flex;align-items:center;gap:8px;background:var(--btn-bg);color:var(--btn-ink);border:0;border-radius:999px;padding:10px 20px;font:700 1rem var(--body);text-decoration:none;cursor:pointer}
+.btn.ghost{background:transparent;color:var(--velvet);border:1.5px solid var(--velvet)}
+.btn.small{padding:6px 14px;font-size:.92rem}
+.btn:disabled{opacity:.55;cursor:default}
+
+/* views */
+.view{display:none;padding:40px 0 96px}
+.view.on{display:block}
+.stack{display:flex;flex-direction:column;gap:18px}
+.stack-lg{display:flex;flex-direction:column;gap:44px}
+.row{display:flex;flex-wrap:wrap;gap:12px;align-items:center}
+.lead{font-size:1.15rem;color:var(--muted)}
+
+/* hero */
+.hero{display:grid;grid-template-columns:1.1fr .9fr;gap:40px;align-items:center}
+.band{background:var(--tissue);border-radius:18px;padding:28px}
+
+/* rate board */
+.board{background:var(--board-bg);color:var(--board-ink);border-radius:14px;padding:10px;box-shadow:0 18px 40px -22px rgba(61,26,120,.6)}
+.board-in{border:1.5px solid var(--board-line);border-radius:8px;padding:22px 22px 18px;outline:1px solid var(--board-line);outline-offset:-6px}
+.board h3{color:var(--board-gold);font-size:1.9rem}
+.board .sub{color:var(--board-ink);opacity:.8;font-size:.95rem}
+.board dl{margin:16px 0 0;display:grid;grid-template-columns:1fr auto;row-gap:0}
+.board dt,.board dd{margin:0;padding:11px 0;border-top:1px solid var(--board-line)}
+.board dt small{display:block;opacity:.75;font-size:.85rem;line-height:1.2}
+.board dd{text-align:right;font-weight:700;font-size:1.45rem;font-variant-numeric:tabular-nums;color:var(--board-gold);white-space:nowrap}
+.board dd i{display:block;font-style:normal;font-weight:400;font-size:.8rem;color:var(--board-ink);opacity:.8}
+.board .foot{margin-top:12px;font-size:.9rem;opacity:.85}
+.stale{display:inline-block;background:var(--warn-bg);color:var(--warn);border-radius:6px;padding:2px 8px;font-weight:500}
+
+/* grids */
+.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:18px}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:28px;align-items:start}
+.tile{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:22px;display:flex;flex-direction:column;gap:8px;text-decoration:none;color:var(--ink)}
+a.tile:hover{border-color:var(--velvet)}
+.facts{display:grid;grid-template-columns:max-content 1fr;gap:8px 20px;margin:0}
+.facts dt{color:var(--muted)}
+.facts dd{margin:0;font-weight:500;overflow-wrap:anywhere}
+.todo{color:var(--muted);font-style:italic;font-weight:400}
+
+/* collection rows */
+.coll{display:grid;grid-template-columns:72px 1fr auto;gap:20px;align-items:center;padding:22px 0;border-top:1px solid var(--line)}
+.coll:last-child{border-bottom:1px solid var(--line)}
+.coll svg,.item svg{width:64px;height:64px;stroke:var(--gold);fill:none;stroke-width:1.6;stroke-linecap:round}
+
+/* catalogue */
+.chips{display:flex;gap:8px;overflow-x:auto;padding-bottom:6px}
+.chip{white-space:nowrap;border:1.5px solid var(--line);background:var(--surface);color:var(--ink);border-radius:999px;padding:6px 14px;font:500 .95rem var(--body);cursor:pointer}
+.chip[aria-pressed="true"]{background:var(--velvet);color:var(--paper);border-color:var(--velvet)}
+.items{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:16px}
+.item{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:18px;display:flex;flex-direction:column;gap:6px}
+.item .pic{background:var(--tissue);border-radius:10px;display:grid;place-items:center;padding:14px;margin-bottom:6px;position:relative;overflow:hidden}
+.item .pic.photo{padding:0;aspect-ratio:4/5}
+.item .pic.photo img,.shot-pic img{width:100%;height:100%;object-fit:cover;display:block}
+.shot-pic{position:relative}
+.tag{position:absolute;left:10px;bottom:10px;background:rgba(31,20,51,.72);color:#F3ECFD;font-size:.78rem;padding:2px 8px;border-radius:999px}
+.item .mrn{font-family:var(--display);color:var(--gold);font-size:1.05rem}
+.item p{font-size:.95rem;color:var(--muted);flex:1}
+.note{background:var(--warn-bg);color:var(--warn);border-radius:10px;padding:10px 14px;font-size:.95rem}
+
+/* forms */
+form.panel,.panel{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:22px;display:flex;flex-direction:column;gap:14px}
+.fields{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px}
+label{display:flex;flex-direction:column;gap:4px;font-weight:500;font-size:.95rem}
+input,select,textarea{font:400 1rem var(--body);color:var(--ink);background:var(--paper);border:1.5px solid var(--line);border-radius:8px;padding:9px 11px;width:100%}
+textarea{min-height:90px;resize:vertical}
+.owner{border:2px dashed var(--gold)}
+.msg{font-size:.95rem;min-height:1.4em}
+.sum{display:grid;grid-template-columns:1fr auto;gap:6px 16px;font-variant-numeric:tabular-nums}
+.sum .total{font-weight:700;font-size:1.25rem;border-top:1px solid var(--line);padding-top:8px}
+
+/* reviews */
+.stars{color:var(--gold);letter-spacing:2px;font-size:1.1rem}
+.rev{border-top:1px solid var(--line);padding:16px 0;display:flex;flex-direction:column;gap:4px}
+.rv-hero{margin:-40px calc(50% - 50vw) 0;padding:36px max(20px,calc(50vw - 540px)) 40px;background:linear-gradient(100deg,var(--paper) 0%,var(--tissue) 55%,#B796E6 100%);display:grid;grid-template-columns:1.25fr 1fr;gap:28px;align-items:center}
+.crumb a{color:var(--muted)}
+.rv-badges{display:grid;grid-template-columns:repeat(4,1fr);margin-top:10px}
+.rv-badges div{display:flex;flex-direction:column;align-items:center;text-align:center;gap:6px;padding:4px 10px;border-left:1px solid var(--line);font-weight:500;font-size:.93rem;line-height:1.25}
+.rv-badges div:first-child{border-left:0}
+.rv-badges svg{width:30px;height:30px;stroke:var(--gold);fill:none;stroke-width:1.6;stroke-linejoin:round;stroke-linecap:round}
+.rv-hero-pic{display:flex;gap:12px;justify-content:flex-end}
+.rv-hero-pic img{width:46%;max-width:210px;aspect-ratio:4/5;object-fit:cover;border-radius:18px;box-shadow:0 18px 36px -18px rgba(42,18,89,.6)}
+.rv-hero-pic img:last-child{margin-top:36px}
+.rv-layout{display:grid;grid-template-columns:1.6fr 1fr;gap:28px;align-items:start}
+.rv-sum{display:grid;grid-template-columns:.9fr 1.1fr;gap:16px}
+.rv-score{background:linear-gradient(150deg,#3D1A78,#6B3FA8);color:#F8F3FF;border-radius:18px;padding:22px;display:flex;flex-direction:column;align-items:center;text-align:center;gap:2px}
+.rv-score b{font-family:var(--display);font-weight:400;font-size:3.4rem;line-height:1.05;font-variant-numeric:tabular-nums}
+.rv-stars{color:#F2C46B;letter-spacing:3px;font-size:1.35rem}
+.rv-stars.sm{font-size:1rem;letter-spacing:1px}
+.rv-stars.sm b{color:var(--ink);letter-spacing:0;margin-left:4px}
+.rv-score small{opacity:.85;font-size:.92rem}
+.rv-bars{background:var(--surface);border:1px solid var(--line);border-radius:18px;padding:18px 20px;display:flex;flex-direction:column;justify-content:center;gap:8px}
+.rv-bar{display:grid;grid-template-columns:2.6em 1fr 6.5em;gap:10px;align-items:center;font-size:.93rem;font-variant-numeric:tabular-nums}
+.rv-track{height:8px;border-radius:999px;background:var(--tissue);overflow:hidden}
+.rv-track i{display:block;height:100%;background:var(--velvet);border-radius:999px}
+.rv-card{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:18px 20px;display:flex;gap:16px}
+.rv-empty{color:var(--muted);justify-content:center;padding:28px}
+.rv-ava{flex:none;width:46px;height:46px;border-radius:50%;background:linear-gradient(150deg,#6B3FA8,#3D1A78);color:#F8F3FF;display:grid;place-items:center;font-weight:700;font-size:1.15rem}
+.rv-body{flex:1;display:flex;flex-direction:column;gap:8px;min-width:0}
+.rv-head{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.rv-right{text-align:right}
+.rv-meta{font-size:.88rem}
+.pill{align-self:flex-start;background:var(--tissue);color:var(--velvet);border-radius:999px;padding:2px 10px;font-size:.85rem;font-weight:500}
+.rv-reply{border-left:3px solid var(--gold);background:var(--paper);border-radius:0 10px 10px 0;padding:8px 12px;font-size:.95rem}
+.rv-form{position:sticky;top:120px;background:var(--surface);border:1px solid var(--line);border-radius:20px;overflow:hidden;box-shadow:0 20px 40px -26px rgba(42,18,89,.55)}
+.rv-form-head{background:linear-gradient(150deg,#3D1A78,#6B3FA8);color:#F8F3FF;padding:20px 22px}
+.rv-form-head h2{color:#FFFFFF;font-size:1.6rem}
+.rv-form-head p{opacity:.85;font-size:.95rem}
+.rv-form-body{padding:20px 22px;display:flex;flex-direction:column;gap:14px}
+.rv-pick{border:0;margin:0;padding:0;display:flex;flex-direction:column;gap:8px}
+.rv-pick legend{font-weight:500;font-size:.95rem;padding:0;margin-bottom:6px}
+.rv-pick .chip{display:inline-flex;flex-direction:row;gap:6px;align-items:center}
+.rv-pick .chip input{width:auto;accent-color:var(--velvet)}
+.rv-starrow{display:flex;align-items:center;gap:4px}
+.rv-starrow input{position:absolute;opacity:0;width:1px;height:1px}
+.rv-starrow label{font-size:2rem;line-height:1;color:var(--line);cursor:pointer;padding:0 2px}
+.rv-starrow:has(input:checked) label{color:#E0A93B}
+.rv-starrow input:checked ~ input + label{color:var(--line)}
+.rv-starrow input:focus-visible + label{outline:3px solid var(--gold);border-radius:4px}
+.rv-starrow .pill{margin-left:auto;align-self:center}
+.rv-post{justify-content:center;padding:13px 20px;font-size:1.05rem;background:linear-gradient(90deg,#3D1A78,#7A4BB5);color:#F8F3FF}
+@media (max-width:900px){.rv-layout{grid-template-columns:1fr}.rv-form{position:static}.rv-hero{grid-template-columns:1fr}.rv-hero-pic{display:none}}
+@media (max-width:560px){.rv-sum{grid-template-columns:1fr}.rv-badges{grid-template-columns:1fr 1fr;row-gap:12px}.rv-badges div:nth-child(3){border-left:0}}
+
+/* chat */
+.chat-fab{position:fixed;right:18px;bottom:18px;z-index:30;box-shadow:0 10px 24px -10px rgba(0,0,0,.5)}
+.chat{position:fixed;right:18px;bottom:76px;z-index:30;width:min(370px,calc(100vw - 36px));height:min(520px,calc(100% - 110px));background:var(--surface);border:1px solid var(--line);border-radius:16px;display:none;flex-direction:column;overflow:hidden;box-shadow:0 24px 50px -20px rgba(0,0,0,.55)}
+.chat.on{display:flex}
+.chat header{background:var(--board-bg);color:var(--board-ink);padding:12px 16px;display:flex;justify-content:space-between;align-items:center}
+.chat header b{font-family:var(--display);font-weight:400;font-size:1.15rem;color:var(--board-gold)}
+.chat header button{background:none;border:0;color:var(--board-ink);font-size:1.3rem;cursor:pointer}
+.log{flex:1;overflow-y:auto;padding:14px;display:flex;flex-direction:column;gap:8px}
+.bub{max-width:86%;padding:8px 12px;border-radius:12px;font-size:.96rem;white-space:pre-wrap;overflow-wrap:anywhere}
+.bub.shop{background:var(--tissue);align-self:flex-start}
+.bub.me{background:var(--btn-bg);color:var(--btn-ink);align-self:flex-end}
+.quick{display:flex;gap:6px;overflow-x:auto;padding:0 14px 8px}
+.chat form{display:flex;gap:8px;padding:10px 14px;border-top:1px solid var(--line)}
+
+footer{background:var(--board-bg);color:var(--board-ink);padding:40px 0 90px;font-size:.97rem}
+footer h3{color:var(--board-gold);font-size:1.15rem;margin-bottom:8px}
+footer a{color:var(--board-ink);text-decoration:none}
+footer a:hover{text-decoration:underline}
+.foot-cols{display:grid;grid-template-columns:1.3fr 1fr 1fr 1fr;gap:28px}
+.foot-cols ul{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:4px}
+.foot-cols .todo{color:var(--board-ink);opacity:.7}
+.foot-end{border-top:1px solid var(--board-line);margin-top:28px;padding-top:16px;opacity:.85;display:flex;flex-wrap:wrap;gap:8px;justify-content:space-between}
+.strip{background:var(--board-bg);color:var(--board-ink);font-size:.92rem}
+.strip .wrap{display:flex;gap:18px;align-items:center;justify-content:space-between}
+.strip-rates{display:flex;gap:18px;overflow-x:auto;white-space:nowrap;padding:7px 0;font-variant-numeric:tabular-nums;scrollbar-width:none}
+.strip-rates b{color:var(--board-gold)}
+.strip a{color:var(--board-ink);white-space:nowrap;font-weight:500}
+body{overflow-x:clip}
+.banner{margin:-40px calc(50% - 50vw) 0;padding:56px max(20px,calc(50vw - 540px));background:linear-gradient(115deg,#2A1259 0%,#7A4BB5 48%,#3D1A78 100%);color:#F8F3FF;display:grid;grid-template-columns:1.2fr 1fr;gap:32px;align-items:end;min-height:380px}
+.banner-text{display:flex;flex-direction:column;gap:16px;align-self:center}
+.banner h1{color:#FFFFFF;font-size:clamp(2.6rem,6.5vw,4.8rem)}
+.banner p{font-size:1.15rem;opacity:.9}
+.btn.pearl{background:#F6D8C6;color:#2A1259}
+.banner-art{display:flex;gap:14px;align-items:flex-end;justify-content:flex-end;margin-bottom:-56px}
+.ped{flex:1;max-width:130px;background:linear-gradient(180deg,rgba(255,255,255,.22),rgba(255,255,255,.06));border-radius:16px 16px 0 0;display:grid;place-items:start center;padding-top:22px}
+.ped svg{width:72px;height:72px;stroke:#F6D8C6;fill:none;stroke-width:1.6;stroke-linecap:round}
+.rate-cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:16px;width:100%;max-width:900px}
+.rate-card{background:var(--surface);border:1px solid var(--line);border-radius:14px;box-shadow:0 0 0 4px var(--tissue);padding:22px 12px;text-align:center;display:flex;flex-direction:column;gap:6px}
+.rate-card span{color:var(--muted);font-size:1.05rem}
+.rate-card b{font-size:1.6rem;font-variant-numeric:tabular-nums;color:var(--velvet)}
+.rate-card small{color:var(--muted)}
+@media (max-width:820px){.banner{grid-template-columns:1fr;min-height:0}.banner-art{display:none}}
+.shot{margin:0;border:1px solid var(--gold);background:var(--surface);display:flex;flex-direction:column}
+.shot-pic{aspect-ratio:16/10;background:var(--tissue);display:grid;place-items:center;overflow:hidden}
+.shot-pic span{color:var(--muted);font-style:italic;padding:16px;text-align:center}
+.shot-pic img{width:100%;height:100%;object-fit:cover;display:block}
+.shot figcaption{padding:20px;display:flex;flex-direction:column;gap:8px}
+.up{border-top:1px dashed var(--gold);padding-top:10px;margin-top:4px}
+.coll-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:28px}
+.ccard{border-color:var(--line)}
+.ccard .shot-pic{aspect-ratio:4/5}
+.ccard .shot-pic svg{width:45%;height:auto;stroke:var(--gold);fill:none;stroke-width:1.2;stroke-linecap:round}
+@media (max-width:820px){.coll-grid{grid-template-columns:1fr 1fr;gap:14px}}
+@media (max-width:480px){.coll-grid{grid-template-columns:1fr}}
+.ab-hero{margin:-40px calc(50% - 50vw) 0;padding:36px max(20px,calc(50vw - 540px)) 56px;background:radial-gradient(120% 140% at 85% 30%,#7A4BB5 0%,#3D1A78 45%,#24104A 100%);color:#F3ECFD;display:grid;grid-template-columns:1.3fr 1fr;gap:32px;align-items:center;border-radius:0 0 48% 48% / 0 0 40px 40px}
+.ab-hero h1{color:#FFFFFF;font-size:clamp(2.8rem,6vw,4.4rem)}
+.ab-hero .crumb,.ab-hero .crumb a{color:#D8C7F7}
+.ab-lead{font-size:1.15rem;opacity:.92}
+.ab-badges{display:grid;grid-template-columns:repeat(5,1fr);margin-top:12px}
+.ab-badges div{display:flex;flex-direction:column;align-items:center;text-align:center;gap:6px;padding:2px 8px;border-left:1px solid rgba(233,213,255,.3);font-weight:500;font-size:.92rem;line-height:1.25}
+.ab-badges div:first-child{border-left:0}
+.ab-badges svg,.ab-cards h2 svg{width:30px;height:30px;stroke:#F2C46B;fill:none;stroke-width:1.5;stroke-linejoin:round;stroke-linecap:round}
+.ab-hero-pic{display:flex;gap:12px;justify-content:flex-end}
+.ab-hero-pic img{width:52%;max-width:240px;aspect-ratio:4/5;object-fit:cover;border-radius:20px;box-shadow:0 20px 40px -18px rgba(0,0,0,.6)}
+.ab-hero-pic img:last-child{width:40%;margin-top:60px}
+.ab-cards{display:grid;grid-template-columns:1fr 1.15fr;gap:24px;align-items:stretch}
+.ab-cards h2{display:flex;align-items:center;gap:10px;font-size:1.7rem}
+.ab-contact{background:linear-gradient(150deg,#3D1A78,#5E2E96);color:#F3ECFD;border-radius:22px;padding:26px;display:flex;flex-direction:column;gap:18px;box-shadow:0 22px 44px -26px rgba(42,18,89,.7)}
+.ab-contact h2{color:#FFFFFF}
+.ab-contact .facts dt{color:#D8C7F7}
+.ab-contact .facts dd{color:#FFFFFF}
+.ab-contact .todo{color:#D8C7F7}
+.ab-ghost{background:transparent;color:#F3ECFD;border:1.5px solid #D8C7F7}
+.ab-loc{background:var(--surface);border:1.5px solid #E6C9A8;border-radius:22px;padding:26px;display:flex;flex-direction:column;gap:18px}
+.ab-loc-in{display:grid;grid-template-columns:.85fr 1.15fr;gap:20px;align-items:center}
+.ab-shop{aspect-ratio:4/3;border-radius:16px;overflow:hidden;background:linear-gradient(150deg,#2A1259,#6B3FA8);color:#F6D8C6;display:grid;place-items:center;text-align:center;font-family:var(--display);font-size:1.15rem;line-height:1.3}
+.ab-shop img{width:100%;height:100%;object-fit:cover;display:block}
+.ifacts{grid-template-columns:max-content 1fr;gap:12px 18px}
+.ifacts dt{display:flex;align-items:center;gap:10px}
+.ifacts dt svg{width:20px;height:20px;stroke:currentColor;fill:none;stroke-width:1.6;stroke-linejoin:round;stroke-linecap:round}
+.ab-loc .btn[data-map]{justify-content:center}
+@media (max-width:900px){.ab-hero{grid-template-columns:1fr;border-radius:0}.ab-hero-pic{display:none}.ab-cards{grid-template-columns:1fr}.ab-badges{grid-template-columns:repeat(3,1fr);row-gap:14px}.ab-badges div:nth-child(4){border-left:0}}
+@media (max-width:520px){.ab-loc-in{grid-template-columns:1fr}.ifacts{grid-template-columns:1fr;gap:2px 0}.ifacts dd{margin-bottom:8px}}
+.rt-chip{align-self:flex-start;display:inline-flex;align-items:center;gap:8px;border:1px solid rgba(233,213,255,.4);background:rgba(255,255,255,.08);border-radius:999px;padding:5px 14px;font-weight:500;font-size:.95rem}
+.rt-chip svg,.rt-promise svg{width:20px;height:20px;stroke:#F2C46B;fill:none;stroke-width:1.7;stroke-linejoin:round;stroke-linecap:round}
+.rt-hero h1{font-size:clamp(3rem,7vw,5rem)}
+.rt-title{font-size:clamp(2rem,4vw,2.8rem)}
+.rt-orn{display:flex;align-items:center;gap:8px;margin-top:-8px}
+.rt-orn i{display:block;width:80px;height:1.5px;background:#C9A15A}
+.rt-orn svg{width:22px;height:22px;stroke:#C9A15A;fill:none;stroke-width:1.6;stroke-linejoin:round}
+.rt-promise{display:flex;flex-wrap:wrap;justify-content:center;background:var(--surface);border:1px solid var(--line);border-radius:999px;padding:10px 12px;margin-top:6px}
+.rt-promise span{display:flex;align-items:center;gap:8px;padding:2px 18px;font-weight:500;border-left:1px solid var(--line)}
+.rt-promise span:first-child{border-left:0}
+.rt-promise svg{stroke:var(--gold)}
+@media (max-width:600px){.rt-promise{border-radius:16px}.rt-promise span{border-left:0}}
+/* header: light */
+.top{background:var(--surface);border-bottom:1px solid var(--line)}
+.strip{background:var(--tissue);color:var(--ink);border-bottom:1px solid var(--line)}
+.strip-rates b{color:var(--velvet)}
+.strip a{color:var(--velvet)}
+.btn.gold{background:linear-gradient(180deg,#F3D58F,#D6A64A);color:#2A1259}
+/* home hero: light, purple only as accent */
+.hm-wrap{margin:-40px calc(50% - 50vw) 0;background:radial-gradient(40% 60% at 52% 45%,rgba(255,255,255,.55),transparent 70%),linear-gradient(135deg,#EEE4F8 0%,#DFCDF1 50%,#D2BBEA 100%);border-bottom:1px solid #CDB8E6;padding:0 max(20px,calc(50vw - 600px))}
+.hm-hero{display:grid;grid-template-columns:1.05fr 1fr .85fr;gap:28px;align-items:center;padding:44px 0 36px}
+.hm-text{display:flex;flex-direction:column;gap:18px}
+.hm-eyebrow{display:flex;align-items:center;gap:12px;color:var(--gold);font-size:1rem}
+.hm-eyebrow i,.hm-orn i{display:block;height:1px;width:46px;background:#C9A15A}
+.hm-text h1{font-size:clamp(2.3rem,4.2vw,3.4rem)}
+.hm-text h1 em{color:#A06A12;font-style:italic}
+.hm-orn{margin:0}
+.hm-text p{color:#4E4166;max-width:44ch}
+.hm-board{background:var(--surface);border:1px solid #E6C9A8;border-radius:20px;padding:18px;box-shadow:0 30px 60px -28px rgba(42,18,89,.55),0 0 0 6px rgba(255,255,255,.45);display:flex;flex-direction:column;gap:12px}
+.hb-head{display:flex;gap:12px;align-items:center}
+.hb-head svg{width:28px;height:28px;stroke:#C9A15A;fill:none;stroke-width:2.4;stroke-linecap:round}
+.hb-head h2{font-size:1.8rem;line-height:1.1}
+.hb-head div span{display:block;font-size:.88rem;color:var(--muted);white-space:nowrap}
+.hb-status{margin-left:auto;display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line);border-radius:999px;padding:3px 10px;font-size:.82rem;white-space:nowrap;color:var(--muted)}
+.hb-status::before{content:"";width:8px;height:8px;border-radius:50%;background:#A99BBD}
+.hb-status.ok::before{background:#16A34A}
+.hb-status.old::before{background:#D97706}
+.hb-rows{display:flex;flex-direction:column;gap:0}
+.hb-row{display:grid;grid-template-columns:38px 1fr auto 16px;gap:12px;align-items:center;width:100%;text-align:left;background:transparent;border:0;border-top:1px solid var(--line);border-radius:0;padding:12px 6px;color:var(--ink);font:inherit;cursor:pointer;transition:background .15s}
+.hb-row:first-child{border-top:0}
+.hb-row:hover,.hb-row:focus-visible{background:var(--paper)}
+.hb-row svg.bar{width:38px;height:24px}
+.hb-row .nm b{display:block;font-size:1.02rem}
+.hb-row .nm small{color:var(--muted)}
+.hb-row .pr{text-align:right;font-variant-numeric:tabular-nums}
+.hb-row .pr b{display:block;font-size:1.3rem;color:var(--velvet)}
+.hb-row .pr small{color:var(--muted);font-size:.82rem}
+.hb-row .up{color:#15803D}.hb-row .dn{color:#B91C1C}
+.hb-row .chev{width:16px;height:16px;stroke:var(--muted);fill:none;stroke-width:2}
+.hb-foot{font-size:.86rem;color:var(--muted);text-align:center;border-top:1px solid var(--line);padding-top:10px}
+.hm-gallery{display:flex;flex-direction:column;gap:10px}
+.hg-frame{position:relative;aspect-ratio:4/5;border-radius:20px;overflow:hidden;box-shadow:0 24px 50px -30px rgba(42,18,89,.5)}
+.hg-frame img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;transition:opacity .8s ease}
+.hg-frame img.on{opacity:1}
+.hg-frame .tag{z-index:1}
+.hg-bar{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.hg-bar a{color:var(--velvet);font-weight:500;text-decoration:none}
+.hg-bar a:hover{text-decoration:underline}
+.hg-dots{display:flex;gap:6px}
+.hg-dots button{width:8px;height:8px;border-radius:50%;border:0;padding:0;background:rgba(61,26,120,.25);cursor:pointer}
+.hg-dots button[aria-current="true"]{background:var(--velvet);width:20px;border-radius:999px}
+.hm-promise{display:grid;grid-template-columns:repeat(4,1fr);border-top:1px solid rgba(61,26,120,.18);padding:22px 0 28px}
+.hm-promise div{display:flex;gap:14px;align-items:flex-start;padding:0 18px;border-left:1px solid rgba(61,26,120,.18)}
+.hm-promise div:first-child{border-left:0;padding-left:0}
+.hm-promise svg{flex:none;width:30px;height:30px;stroke:#B8892F;fill:none;stroke-width:1.5;stroke-linejoin:round;stroke-linecap:round}
+.hm-promise span{font-size:.9rem;color:#4E4166;line-height:1.35}
+.hm-promise b{display:block;font-family:var(--display);font-weight:400;font-size:1.12rem;color:var(--ink);margin-bottom:2px}
+/* quick estimate */
+.qe{background:var(--surface);border:1px solid var(--line);border-radius:22px;padding:26px;display:grid;grid-template-columns:1fr 1.4fr;gap:26px;align-items:center}
+.qe-ctl{display:flex;flex-direction:column;gap:16px}
+.seg{display:flex;flex-wrap:wrap;gap:6px;background:var(--tissue);padding:5px;border-radius:999px;align-self:flex-start}
+.seg button{border:0;background:transparent;color:var(--ink);font:500 .95rem var(--body);padding:7px 14px;border-radius:999px;cursor:pointer}
+.seg button[aria-checked="true"]{background:var(--velvet);color:var(--paper)}
+.qe-wt{gap:8px}
+.qe-wt input{padding:0;border:0;background:transparent;accent-color:var(--velvet)}
+.qe-out{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+.qe-out b{font-size:clamp(1.3rem,3vw,2rem);font-variant-numeric:tabular-nums;color:var(--velvet)}
+.open-pill{border-radius:999px;padding:3px 12px;font-weight:500;font-size:.9rem;background:#DCFCE7;color:#14532D}
+.open-pill.shut{background:var(--warn-bg);color:var(--warn)}
+@media (max-width:1100px){.hm-hero{grid-template-columns:1fr 1fr}.hm-gallery{display:none}}
+@media (max-width:760px){.hm-hero{grid-template-columns:1fr}.hm-promise{grid-template-columns:1fr 1fr;row-gap:18px}.hm-promise div:nth-child(3){border-left:0;padding-left:0}.qe{grid-template-columns:1fr}}
+@media (prefers-reduced-motion:reduce){.hg-frame img{transition:none}.hb-row{transition:none}}
+.sr-banner{display:grid;grid-template-columns:1.1fr 1fr;border-radius:26px;overflow:hidden;background:linear-gradient(120deg,#3A1566 0%,#5B2A8C 60%,#7A4BB5 100%);color:#F3ECFD;box-shadow:0 30px 60px -34px rgba(42,18,89,.6);min-height:360px}
+.sr-text{padding:44px 40px;display:flex;flex-direction:column;gap:16px;justify-content:center}
+.sr-eye{color:#E9C078}
+.sr-text h1{color:#FFFFFF;font-size:clamp(2.4rem,5vw,4rem)}
+.sr-text h1 em{color:#F2C46B;font-style:normal}
+.sr-text p{opacity:.92;font-size:1.1rem;max-width:40ch}
+.sr-btn{background:transparent;color:#F6E7D2;border:1.5px solid #E9C078}
+.sr-btn svg{width:20px;height:20px;stroke:#E9C078;fill:none;stroke-width:1.8}
+.sr-pic{position:relative;clip-path:ellipse(100% 125% at 100% 50%);min-height:300px;background:linear-gradient(180deg,#F2D592,#C9973E)}
+.sr-pic img{position:absolute;top:0;bottom:0;right:0;left:6px;width:calc(100% - 6px);height:100%;object-fit:cover;clip-path:ellipse(100% 125% at 100% 50%)}
+.sr-pic .tag{z-index:2;left:auto;right:12px}
+.sr-feats{display:grid;grid-template-columns:repeat(3,1fr);margin-top:-8px}
+.sr-feats div{display:flex;align-items:center;justify-content:center;gap:14px;padding:6px 16px;border-left:1px solid var(--line)}
+.sr-feats div:first-child{border-left:0}
+.sr-ico{flex:none;width:56px;height:56px;border-radius:16px;background:var(--tissue);display:grid;place-items:center}
+.sr-ico svg{width:28px;height:28px;stroke:var(--velvet);fill:none;stroke-width:1.6;stroke-linejoin:round;stroke-linecap:round}
+.sr-feats b{font-weight:600;font-size:1.05rem}
+@media (max-width:820px){.sr-banner{grid-template-columns:1fr}.sr-pic,.sr-pic img{clip-path:none}.sr-pic{min-height:240px}.sr-pic img{left:0;width:100%}.sr-text{padding:30px 24px}.sr-feats{grid-template-columns:1fr;row-gap:12px}.sr-feats div{border-left:0;justify-content:flex-start}}
+.sec-head{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:8px}
+.trust{display:grid;grid-template-columns:repeat(4,1fr);gap:0;border:1px solid var(--line);border-radius:14px;background:var(--surface)}
+.trust div{padding:18px 20px;border-left:1px solid var(--line);display:flex;flex-direction:column;gap:2px}
+.trust div:first-child{border-left:0}
+.trust b{font-family:var(--display);font-weight:400;font-size:1.1rem;color:var(--velvet)}
+.trust span{color:var(--muted);font-size:.93rem}
+@media (max-width:820px){.foot-cols{grid-template-columns:1fr 1fr}.trust{grid-template-columns:1fr 1fr}.trust div:nth-child(3){border-left:0}.trust div:nth-child(n+3){border-top:1px solid var(--line)}}
+
+@media (max-width:820px){
+  .hero,.grid2,.grid3{grid-template-columns:1fr}
+  .coll{grid-template-columns:56px 1fr}
+  .coll .btn{grid-column:2;justify-self:start}
+  .top .btn span{display:none}
+}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+</style>
+</head>
+<body>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="i-necklace" viewBox="0 0 64 64"><path d="M10 10c0 22 10 34 22 34s22-12 22-34"/><circle cx="32" cy="50" r="5"/><circle cx="16" cy="30" r="2"/><circle cx="23" cy="39" r="2"/><circle cx="41" cy="39" r="2"/><circle cx="48" cy="30" r="2"/></symbol>
+  <symbol id="i-mangal" viewBox="0 0 64 64"><path d="M12 8 30 44M52 8 34 44" stroke-dasharray="1 5"/><circle cx="27" cy="50" r="5"/><circle cx="37" cy="50" r="5"/></symbol>
+  <symbol id="i-bangle" viewBox="0 0 64 64"><ellipse cx="26" cy="30" rx="18" ry="20"/><ellipse cx="26" cy="30" rx="13" ry="15"/><ellipse cx="40" cy="36" rx="18" ry="20"/><ellipse cx="40" cy="36" rx="13" ry="15"/></symbol>
+  <symbol id="i-earring" viewBox="0 0 64 64"><path d="M20 10v10M44 10v10"/><circle cx="20" cy="24" r="4"/><circle cx="44" cy="24" r="4"/><path d="M11 44a9 9 0 0 1 18 0zM35 44a9 9 0 0 1 18 0z"/><path d="M20 28v7M44 28v7M14 48v4M20 48v5M26 48v4M38 48v4M44 48v5M50 48v4"/></symbol>
+  <symbol id="i-ring" viewBox="0 0 64 64"><circle cx="32" cy="40" r="16"/><circle cx="32" cy="40" r="11"/><path d="M24 20l8-10 8 10-8 6z"/></symbol>
+  <symbol id="i-silver" viewBox="0 0 64 64"><path d="M8 22c6 18 42 18 48 0"/><path d="M16 36v6M26 40v6M38 40v6M48 36v6"/><circle cx="16" cy="45" r="3"/><circle cx="26" cy="49" r="3"/><circle cx="38" cy="49" r="3"/><circle cx="48" cy="45" r="3"/></symbol>
+</svg>
+
+<div class="strip"><div class="wrap"><div class="strip-rates" id="strip-rates" aria-label="Today's rate"></div><a href="#showroom">Find the store</a></div></div>
+<div class="top">
+  <div class="wrap">
+    <div class="top-row">
+      <a class="brand" href="#home"><b>Khedikar Jewellers</b><span lang="mr">खेडीकर ज्वेलर्स</span></a>
+      <a class="btn" id="msg-top" href="#about"><span>Message us on </span>WhatsApp</a>
+    </div>
+    <nav class="tabs" aria-label="Main">
+      <a href="#home">Home</a>
+      <a href="#showroom">Showroom</a>
+      <a href="#collection">Collection</a>
+      <a href="#rate">Rate</a>
+      <a href="#catalogue">Design catalogue</a>
+      <a href="#about">About us</a>
+      <a href="#reviews">Reviews</a>
+    </nav>
+  </div>
+</div>
+
+<main class="wrap">
+
+<!-- HOME -->
+<section class="view" id="v-home">
+  <div class="hm-wrap">
+    <div class="hm-hero">
+      <div class="hm-text">
+        <div class="hm-eyebrow"><i></i><span lang="mr">खेडीकर ज्वेलर्स, साकोली</span><i></i></div>
+        <h1>Gold and silver jewellery, billed at <em>today's rate</em></h1>
+        <div class="rt-orn hm-orn" aria-hidden="true"><i></i><svg viewBox="0 0 24 24"><path d="M6 4h12l3 5-9 11L3 9z"/><path d="M3 9h18"/></svg><i></i></div>
+        <p>Check the rate before you leave home, look through our designs, and message the shop with any question. Every bill shows weight, purity and making charge separately.</p>
+        <div class="row"><a class="btn" href="#catalogue">See the designs</a><a class="btn ghost" href="#showroom">Visit the showroom</a></div>
+      </div>
+      <div class="hm-board" aria-labelledby="hb-title">
+        <div class="hb-head">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 20V13M10 20V9M15 20V11M20 20V5"/></svg>
+          <div><h2 id="hb-title" lang="mr">आजचा भाव</h2><span>Today's gold and silver rate</span></div>
+          <span class="hb-status" id="hb-status">Loading</span>
+        </div>
+        <div class="hb-rows" id="hb-rows"></div>
+        <div class="hb-foot" id="hb-foot"></div>
+      </div>
+      <div class="hm-gallery" id="hm-gallery" aria-roledescription="carousel" aria-label="Featured designs">
+        <div class="hg-frame" id="hg-frame"></div>
+        <div class="hg-bar"><a id="hg-cap" href="#catalogue"></a><div class="hg-dots" id="hg-dots" role="group" aria-label="Choose a design"></div></div>
+      </div>
+    </div>
+    <div class="hm-promise">
+      <div><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3h10v18l-2.5-1.5L12 21l-2.5-1.5L7 21z"/><path d="M10 8h4M10 12h4"/></svg><span><b>Clear billing</b>Weight, purity and making charge shown separately</span></div>
+      <div><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.3-5.7"/><path d="M20 4v5h-5"/></svg><span><b>Rate updated daily</b>Entered by the shop every morning</span></div>
+      <div><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20l7-7M14 4l6 6-8 8-6-6z"/></svg><span><b>Custom designs</b>Bring a photo or sketch of what you want</span></div>
+      <div><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3.2"/><circle cx="17" cy="9" r="2.5"/><path d="M3 20c0-3.3 2.7-6 6-6s6 2.7 6 6M15 14.5c3 0 6 1.8 6 5"/></svg><span><b>Personal guidance</b>Sit at the counter and try pieces on</span></div>
+    </div>
+  </div>
+
+  <div class="stack-lg" style="margin-top:44px">
+    <form class="qe" id="qe" aria-labelledby="qe-title">
+      <div class="stack" style="gap:6px">
+        <h2 id="qe-title">What will it cost?</h2>
+        <p class="muted">Pick a metal and drag to a weight. This is the metal value at today's rate plus 3% GST, before making charge.</p>
+      </div>
+      <div class="qe-ctl">
+        <div class="seg" role="radiogroup" aria-label="Metal" id="qe-metal"></div>
+        <label for="qe-wt" class="qe-wt"><span>Weight: <b id="qe-wt-out">10 g</b></span><input type="range" id="qe-wt" min="1" max="100" step="0.5" value="10"></label>
+        <div class="qe-out"><span class="muted">Estimate</span><b id="qe-total">–</b><button class="btn small ghost" type="button" id="qe-more">Add making charge</button></div>
+      </div>
+    </form>
+
+    <div class="stack">
+      <div class="sec-head"><h2>Shop by type</h2><a href="#catalogue">View all designs</a></div>
+      <div class="chips" id="home-chips" role="group" aria-label="Jewellery type"></div>
+      <div class="items" id="home-items"></div>
+    </div>
+
+    <div class="band grid2">
+      <div class="stack"><div class="row" style="justify-content:space-between"><h2>Find the shop</h2><span class="open-pill" id="open-pill" hidden></span></div><dl class="facts ifacts" data-facts="visit"></dl></div>
+      <div class="stack"><p>Have a design in mind, or old gold to exchange? Send a photo on WhatsApp and we will reply with what is possible.</p><div class="row"><a class="btn" data-wa href="#about">Message us</a><a class="btn ghost" data-map hidden rel="noopener">Open in Google Maps</a></div></div>
+    </div>
+  </div>
+</section>
+
+<!-- SHOWROOM -->
+<section class="view" id="v-showroom">
+  <div class="stack-lg">
+    <div class="sr-banner">
+      <div class="sr-text">
+        <div class="hm-eyebrow sr-eye"><i></i><span>Our showroom in Sakoli</span><i></i></div>
+        <h1>Visit our <em>showroom</em></h1>
+        <p>See the jewellery in person, try pieces on and get a clear idea of weight, purity and making charge before you buy.</p>
+        <div class="row"><a class="btn sr-btn" data-map hidden rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-7-6.4-7-11.5A7 7 0 0 1 19 9.5C19 14.6 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg>Get directions</a><a class="btn ab-ghost" data-wa href="#about">Ask before you visit</a></div>
+      </div>
+      <div class="sr-pic" data-front-photo><img src="img/laxmi.jpg" alt="Laxmi haar (sample image)"><span class="tag">Sample image</span></div>
+    </div>
+    <div class="sr-feats">
+      <div><span class="sr-ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9l1.5-5h15L21 9M3 9v11h18V9M3 9h18M9 20v-6h6v6"/></svg></span><b>In-store experience</b></div>
+      <div><span class="sr-ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v16M5 8h14M5 8l-3 6a3 3 0 0 0 6 0zM19 8l-3 6a3 3 0 0 0 6 0zM8 20h8"/></svg></span><b>Weight checked at the counter</b></div>
+      <div><span class="sr-ico"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3.2"/><circle cx="17" cy="9" r="2.5"/><path d="M3 20c0-3.3 2.7-6 6-6s6 2.7 6 6M15 14.5c3 0 6 1.8 6 5"/></svg></span><b>Personal guidance</b></div>
+    </div>
+    <div class="grid2">
+      <figure class="shot" data-slot="front"><div class="shot-pic"><span>Photo of the showroom front not added yet</span></div>
+        <figcaption><h3>From the street</h3><p class="muted">Look for the Khedikar Jewellers board. <span data-addr></span></p>
+        <label class="up" hidden>Owner: add or change this photo<input type="file" accept="image/*" id="up-front"></label><span class="msg" role="status"></span></figcaption></figure>
+      <figure class="shot" data-slot="inside"><div class="shot-pic"><span>Photo of the counter not added yet</span></div>
+        <figcaption><h3>At the counter</h3><p class="muted">Ready designs on display, with seating while you choose.</p>
+        <label class="up" hidden>Owner: add or change this photo<input type="file" accept="image/*" id="up-inside"></label><span class="msg" role="status"></span></figcaption></figure>
+    </div>
+    <div class="grid2">
+      <div class="panel"><h3>Timings and address</h3><dl class="facts" data-facts="visit"></dl><div class="row"><a class="btn small ghost" data-map hidden rel="noopener">Open in Google Maps</a></div></div>
+      <div class="panel"><h3>What you can do at the counter</h3>
+        <ul class="stack" style="margin:0;padding-left:20px;gap:6px">
+          <li>See ready designs in gold and silver</li>
+          <li>Place a custom order from a photo or sketch</li>
+          <li>Exchange old gold after a purity check</li>
+          <li>Get repairs, polishing and resizing done</li>
+          <li>Buy silver articles and gifts for pooja and weddings</li>
+        </ul>
+      </div>
+    </div>
+    <div class="band stack"><h2>Before you visit</h2>
+      <p>Bring the old bill if you are exchanging jewellery bought from us. For bridal orders, come at least a few weeks before the date so there is time for making and fitting.</p>
+      <div class="row"><a class="btn" data-wa href="#about">Ask if a design is in stock</a><a class="btn ghost" href="#rate">Check today's rate</a></div>
+    </div>
+  </div>
+</section>
+
+<!-- COLLECTION -->
+<section class="view" id="v-collection">
+  <div class="stack-lg">
+    <div class="stack"><h1>Collections</h1><p class="lead">Open a collection to see its designs, then message us the design name for the price at today's rate.</p></div>
+    <div id="coll-list"></div>
+  </div>
+</section>
+
+<!-- RATE -->
+<section class="view" id="v-rate">
+  <div class="stack-lg">
+    <div class="ab-hero rt-hero">
+      <div class="stack">
+        <span class="rt-chip"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 17l6-6 4 4 8-8"/><path d="M15 7h6v6"/></svg>Rate entered every morning</span>
+        <h1>Buy at today's rate</h1>
+        <p class="ab-lead">The shop enters the rate every morning. The rate on your bill is the rate on the day you buy.</p>
+        <div class="row"><a class="btn pearl" href="#catalogue">See the designs</a><button class="btn ab-ghost" type="button" id="go-calc">Price calculator</button></div>
+      </div>
+      <div class="ab-hero-pic" aria-hidden="true"><img src="img/tode.jpg" alt=""><img src="img/laxmi.jpg" alt=""></div>
+    </div>
+    <div class="stack" style="align-items:center">
+      <h2 class="rt-title">Today's metal rates</h2>
+      <div class="rt-orn" aria-hidden="true"><i></i><svg viewBox="0 0 24 24"><path d="M6 4h12l3 5-9 11L3 9z"/><path d="M3 9h18"/></svg><i></i></div>
+      <div class="rate-cards" id="rate-cards"></div>
+      <p class="muted" id="rate-when" style="text-align:center"></p>
+      <div class="rt-promise">
+        <span><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>Rate updated daily</span>
+        <span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/><path d="M8.5 12l2.5 2.5 4.5-5"/></svg>Clear billing</span>
+        <span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v16M5 8h14M5 8l-3 6a3 3 0 0 0 6 0zM19 8l-3 6a3 3 0 0 0 6 0z"/></svg>Weight shown on every bill</span>
+      </div>
+    </div>
+    <div class="grid2">
+      <div class="stack" id="rate-owner-col">
+        <form class="panel owner" id="rate-form" hidden>
+          <h3>Owner: enter today's rate</h3>
+          <p class="muted">Only you and people you make Editors see this box.</p>
+          <div class="fields">
+            <label for="r-g24">Gold 24K, ₹ per 10 g<input id="r-g24" type="number" min="0" step="1" inputmode="numeric" required></label>
+            <label for="r-g22">Gold 22K, ₹ per 10 g<input id="r-g22" type="number" min="0" step="1" inputmode="numeric" required></label>
+            <label for="r-g18">Gold 18K, ₹ per 10 g<input id="r-g18" type="number" min="0" step="1" inputmode="numeric"></label>
+            <label for="r-silver">Silver, ₹ per kg<input id="r-silver" type="number" min="0" step="1" inputmode="numeric" required></label>
+          </div>
+          <label for="r-note">Note for customers (optional)<input id="r-note" type="text" maxlength="120" placeholder="Example: rate may change after 2 pm"></label>
+          <div class="row"><button class="btn" type="submit">Save today's rate</button><span class="msg" id="rate-msg" role="status"></span></div>
+        </form>
+      </div>
+      <form class="panel" id="calc">
+        <h3>Price estimate</h3>
+        <div class="fields">
+          <label for="c-metal">Metal<select id="c-metal"><option value="g22">Gold 22K</option><option value="g24">Gold 24K</option><option value="g18">Gold 18K</option><option value="silver">Silver</option></select></label>
+          <label for="c-wt">Weight in grams<input id="c-wt" type="number" min="0" step="0.01" value="10" inputmode="decimal"></label>
+          <label for="c-mk">Making charge %<input id="c-mk" type="number" min="0" step="0.5" value="0" inputmode="decimal"></label>
+          <label for="c-gst">GST %<input id="c-gst" type="number" min="0" step="0.1" value="3" inputmode="decimal"></label>
+        </div>
+        <div class="sum" id="calc-out"></div>
+        <p class="muted" style="font-size:.92rem">This is an estimate. Making charge depends on the design, so ask the shop for the exact figure.</p>
+      </form>
+    </div>
+  </div>
+</section>
+
+<!-- CATALOGUE -->
+<section class="view" id="v-catalogue">
+  <div class="stack">
+    <h1>Design catalogue</h1>
+    <p class="lead">Pick a type, then ask about any design. We reply with photos, weight range and price at today's rate.</p>
+    <p class="note" id="cat-note">Sample entries. These are common Maharashtrian designs shown as drawings until the shop's own photos and design numbers are added.</p>
+    <div class="chips" id="cat-chips" role="group" aria-label="Filter designs"></div>
+    <div class="items" id="cat-items"></div>
+  </div>
+</section>
+
+<!-- ABOUT -->
+<section class="view" id="v-about">
+  <div class="stack-lg">
+    <div class="ab-hero">
+      <div class="stack">
+        <nav class="crumb" aria-label="Breadcrumb"><a href="#home">Home</a> / About us</nav>
+        <h1>About us</h1>
+        <p class="ab-lead" id="about-text"></p>
+        <div class="ab-badges">
+          <div><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h12l3 6-9 12L3 9z"/><path d="M3 9h18M9 3l3 18M15 3l-3 18"/></svg><span>Gold and silver</span></div>
+          <div><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 17l6-6 4 4 8-8"/><path d="M15 7h6v6"/></svg><span>Rate entered daily</span></div>
+          <div><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20l7-7M14 4l6 6-8 8-6-6z"/></svg><span>Custom designs</span></div>
+          <div><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3.2"/><circle cx="17" cy="9" r="2.5"/><path d="M3 20c0-3.3 2.7-6 6-6s6 2.7 6 6M15 14.5c3 0 6 1.8 6 5"/></svg><span>Personal guidance</span></div>
+          <div><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/><path d="M8.5 12l2.5 2.5 4.5-5"/></svg><span>Clear billing</span></div>
+        </div>
+      </div>
+      <div class="ab-hero-pic" aria-hidden="true"><img src="img/saaj.jpg" alt=""><img src="img/jhumke.jpg" alt=""></div>
+    </div>
+    <div class="ab-cards">
+      <div class="ab-contact">
+        <h2><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.4 3.6-8 8-8s8 3.6 8 8"/></svg>Contact the owner</h2>
+        <dl class="facts ifacts" data-facts="contact"></dl>
+        <div class="row"><a class="btn pearl" data-wa href="#about">Message us on WhatsApp</a><button class="btn ab-ghost" type="button" data-open-chat>Ask in chat</button></div>
+      </div>
+      <div class="ab-loc">
+        <h2><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-7-6.4-7-11.5A7 7 0 0 1 19 9.5C19 14.6 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg>Location and timings</h2>
+        <div class="ab-loc-in">
+          <div class="ab-shop" data-front-photo><span><b>Khedikar Jewellers</b><br><span lang="mr">खेडीकर ज्वेलर्स</span></span></div>
+          <div class="stack" style="gap:14px"><dl class="facts ifacts" data-facts="visit"></dl>
+            <a class="btn" data-map hidden rel="noopener">Open in Google Maps</a></div>
+        </div>
+      </div>
+    </div>
+    <form class="panel owner" id="det-form" hidden>
+      <h3>Owner: shop details</h3>
+      <p class="muted">What you save here appears across the site. Only you and Editors see this box.</p>
+      <div class="fields">
+        <label for="d-owner">Owner's name<input id="d-owner" type="text" maxlength="80"></label>
+        <label for="d-phone">Phone<input id="d-phone" type="tel" maxlength="20"></label>
+        <label for="d-whatsapp">WhatsApp number<input id="d-whatsapp" type="tel" maxlength="20"></label>
+        <label for="d-email">Email<input id="d-email" type="email" maxlength="80"></label>
+        <label for="d-hours">Timings<input id="d-hours" type="text" maxlength="120" placeholder="10 am to 8:30 pm, closed Monday"></label>
+        <label for="d-mapUrl">Google Maps link<input id="d-mapUrl" type="url" maxlength="300" placeholder="https://maps.app.goo.gl/..."></label>
+      </div>
+      <label for="d-address">Address<textarea id="d-address" maxlength="300"></textarea></label>
+      <label for="d-about">About the shop<textarea id="d-about" maxlength="900"></textarea></label>
+      <div class="row"><button class="btn" type="submit">Save shop details</button><span class="msg" id="det-msg" role="status"></span></div>
+    </form>
+  </div>
+</section>
+
+<!-- REVIEWS -->
+<section class="view" id="v-reviews">
+  <div class="stack-lg">
+    <div class="rv-hero">
+      <div class="stack">
+        <nav class="crumb muted" aria-label="Breadcrumb"><a href="#home">Home</a> / Reviews</nav>
+        <h1>Customer reviews</h1>
+        <p class="lead">What customers say after buying from Khedikar Jewellers, Sakoli.</p>
+        <div class="rv-badges">
+          <div><svg viewBox="0 0 64 64" aria-hidden="true"><use href="#i-ring"/></svg><span>Posted by real customers</span></div>
+          <div><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l2.6 5.6 6.1.6-4.6 4.1 1.3 6-5.4-3.1-5.4 3.1 1.3-6L3.3 9.2l6.1-.6z"/></svg><span>One review per person</span></div>
+          <div><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v11H9l-5 4z"/></svg><span>Owner replies</span></div>
+          <div><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/><path d="M8.5 12l2.5 2.5 4.5-5"/></svg><span>Clear billing</span></div>
+        </div>
+      </div>
+      <div class="rv-hero-pic" aria-hidden="true"><img src="img/ladies-ring.jpg" alt=""><img src="img/tode.jpg" alt=""></div>
+    </div>
+
+    <div class="rv-layout">
+      <div class="stack">
+        <div class="rv-sum">
+          <div class="rv-score">
+            <span>Overall rating</span>
+            <b id="rv-avg">–</b>
+            <span class="rv-stars" id="rv-stars" aria-hidden="true">☆☆☆☆☆</span>
+            <small id="rev-summary">Loading reviews.</small>
+          </div>
+          <div class="rv-bars" id="rv-bars"></div>
+        </div>
+        <div class="chips" id="rv-chips" role="group" aria-label="Filter reviews by topic"></div>
+        <div id="rev-list" class="stack" style="gap:14px"></div>
+      </div>
+
+      <form class="rv-form" id="rev-form">
+        <div class="rv-form-head"><h2>Write a review</h2><p>Share your experience and help other customers.</p></div>
+        <div class="rv-form-body">
+          <fieldset class="rv-pick"><legend>Your rating</legend>
+            <div class="rv-starrow">
+              <input type="radio" name="rating" value="1" id="rt1"><label for="rt1" title="1 star">★</label>
+              <input type="radio" name="rating" value="2" id="rt2"><label for="rt2" title="2 stars">★</label>
+              <input type="radio" name="rating" value="3" id="rt3"><label for="rt3" title="3 stars">★</label>
+              <input type="radio" name="rating" value="4" id="rt4"><label for="rt4" title="4 stars">★</label>
+              <input type="radio" name="rating" value="5" id="rt5"><label for="rt5" title="5 stars">★</label>
+              <span class="pill" id="rv-picked">0 out of 5</span>
+            </div>
+          </fieldset>
+          <fieldset class="rv-pick"><legend>What is it about?</legend>
+            <div class="chips" style="flex-wrap:wrap">
+              <label class="chip"><input type="radio" name="topic" value="quality" id="tp-q" checked> Jewellery quality</label>
+              <label class="chip"><input type="radio" name="topic" value="store" id="tp-s"> Store experience</label>
+              <label class="chip"><input type="radio" name="topic" value="service" id="tp-c"> Customer service</label>
+            </div>
+          </fieldset>
+          <label for="rev-item">What did you buy? (optional)<input id="rev-item" type="text" maxlength="60" placeholder="Example: vati mangalsutra"></label>
+          <label for="rev-text">Your experience<textarea id="rev-text" maxlength="600" required placeholder="Tell us about your visit to Khedikar Jewellers"></textarea></label>
+          <span class="muted" id="rv-count" style="align-self:flex-end;font-size:.88rem">0 / 600</span>
+          <button class="btn rv-post" type="submit">Post review</button>
+          <span class="msg" id="rev-msg" role="status"></span>
+          <p class="muted" style="font-size:.9rem">One review per person. Posting again replaces your earlier one.</p>
+        </div>
+      </form>
+    </div>
+  </div>
+</section>
+
+</main>
+
+<footer><div class="wrap">
+  <div class="foot-cols">
+    <div><h3>Khedikar Jewellers</h3><p lang="mr" class="mr">खेडीकर ज्वेलर्स</p><p style="opacity:.85;margin-top:8px">Gold and silver jewellery, billed at the day's rate.</p></div>
+    <div><h3>Shop</h3><ul><li><a href="#collection">Collection</a></li><li><a href="#catalogue">Design catalogue</a></li><li><a href="#rate">Today's rate</a></li><li><a href="#rate">Price estimate</a></li></ul></div>
+    <div><h3>Visit</h3><ul><li><a href="#showroom">Showroom</a></li><li data-f="address"></li><li data-f="hours"></li></ul></div>
+    <div><h3>Contact</h3><ul><li data-f="owner"></li><li data-f="phone"></li><li data-f="email"></li><li><a href="#reviews">Write a review</a></li><li><a href="#about">About us</a></li></ul></div>
+  </div>
+  <div class="foot-end"><span>Khedikar Jewellers</span><span data-foot></span></div>
+</div></footer>
+
+<button class="btn chat-fab" type="button" data-open-chat aria-controls="chat">Ask a question</button>
+<div class="chat" id="chat" role="dialog" aria-label="Chat with Khedikar Jewellers">
+  <header><b>Ask Khedikar Jewellers</b><button type="button" id="chat-close" aria-label="Close chat">×</button></header>
+  <div class="log" id="chat-log" aria-live="polite"></div>
+  <div class="quick" id="chat-quick"></div>
+  <form id="chat-form"><input id="chat-in" type="text" placeholder="Type your question" aria-label="Your question" maxlength="300" autocomplete="off"><button class="btn small" type="submit">Send</button></form>
+</div>
+
+<script>
+(function(){
+"use strict";
+var $=function(s,r){return (r||document).querySelector(s)}, $$=function(s,r){return Array.prototype.slice.call((r||document).querySelectorAll(s))};
+function el(tag,props,kids){var e=document.createElement(tag);if(props)for(var k in props){if(k==="text")e.textContent=props[k];else if(k==="class")e.className=props[k];else e.setAttribute(k,props[k]);}(kids||[]).forEach(function(c){e.appendChild(c)});return e}
+var inr=function(n){return "₹"+Number(n).toLocaleString("en-IN",{maximumFractionDigits:0})};
+
+var state={rates:null,ratesState:"loading",details:{},reviews:[],canEdit:false,uid:null,names:{}};
+var db=null,user=null,sample=null;
+
+var DEFAULT_ABOUT="Khedikar Jewellers sells gold and silver jewellery for weddings, festivals and everyday wear. Walk in to see designs in hand, check the day's rate, and get a clear bill with weight, purity and making charge listed separately.";
+
+/* ---------- routing ---------- */
+var VIEWS=["home","showroom","collection","rate","catalogue","about","reviews"];
+function route(){
+  var h=(location.hash||"").replace("#","");if(VIEWS.indexOf(h)<0)h="home";
+  VIEWS.forEach(function(v){$("#v-"+v).classList.toggle("on",v===h)});
+  $$(".tabs a").forEach(function(a){if(a.getAttribute("href")==="#"+h)a.setAttribute("aria-current","page");else a.removeAttribute("aria-current")});
+  window.scrollTo(0,0);
+}
+window.addEventListener("hashchange",route);route();
+
+/* ---------- rate board ---------- */
+var METALS=[["g24","Gold 24K","सोने २४ कॅरेट","per 10 g",10],["g22","Gold 22K","सोने २२ कॅरेट","per 10 g",10],["g18","Gold 18K","सोने १८ कॅरेट","per 10 g",10],["silver","Silver","चांदी","per kg",1000]];
+function sameDay(iso){var d=new Date(iso),n=new Date();return d.toDateString()===n.toDateString()}
+function renderBoards(){
+  $$("[data-board]").forEach(function(b){
+    b.textContent="";
+    var box=el("div",{class:"board-in"});
+    box.appendChild(el("h3",{lang:"mr",text:"आजचा भाव"}));
+    box.appendChild(el("div",{class:"sub",text:"Today's gold and silver rate"}));
+    var dl=el("dl");var r=state.rates;
+    METALS.forEach(function(m){
+      var dt=el("dt",{text:m[1]});dt.appendChild(el("small",{lang:"mr",text:m[2]}));
+      var has=r&&Number(r[m[0]])>0;
+      var dd=el("dd",{text:has?inr(r[m[0]]):"—"});
+      var sub=m[3];
+      if(has&&r.prev&&Number(r.prev[m[0]])>0){var d=r[m[0]]-r.prev[m[0]];if(d!==0)sub+=", "+(d>0?"up ":"down ")+inr(Math.abs(d));}
+      dd.appendChild(el("i",{text:sub}));
+      dl.appendChild(dt);dl.appendChild(dd);
+    });
+    box.appendChild(dl);
+    var foot=el("div",{class:"foot"});
+    if(r&&r.updatedAt){
+      var d=new Date(r.updatedAt);
+      var when=d.toLocaleDateString("en-IN",{day:"numeric",month:"short",year:"numeric"})+", "+d.toLocaleTimeString("en-IN",{hour:"numeric",minute:"2-digit"});
+      if(sameDay(r.updatedAt))foot.textContent="Updated today, "+when;
+      else foot.appendChild(el("span",{class:"stale",text:"Last entered on "+when+". Call to confirm today's rate."}));
+      if(r.note){foot.appendChild(el("div",{text:String(r.note)}))}
+    }else if(state.ratesState==="loading")foot.textContent="Loading today's rate.";
+    else if(state.ratesState==="off")foot.textContent="The rate can't be shown right now. Call the shop for today's rate.";
+    else foot.textContent="Today's rate has not been entered yet.";
+    box.appendChild(foot);b.appendChild(box);
+  });
+  var rc=$("#rate-cards"),rr=state.rates;rc.textContent="";
+  METALS.forEach(function(m){
+    var has=rr&&Number(rr[m[0]])>0,c=el("div",{class:"rate-card"});
+    c.appendChild(el("span",{text:m[1]}));
+    c.appendChild(el("b",{text:has?"₹"+(rr[m[0]]/m[4]).toLocaleString("en-IN",{maximumFractionDigits:m[0]==="silver"?2:0})+"/g":"—"}));
+    c.appendChild(el("small",{text:has?inr(rr[m[0]])+" "+m[3]:m[3]}));
+    rc.appendChild(c);
+  });
+  var rw=$("#rate-when");
+  if(rr&&rr.updatedAt){var ud=new Date(rr.updatedAt);rw.textContent=(sameDay(rr.updatedAt)?"Updated today at ":"Last entered on "+ud.toLocaleDateString("en-IN",{day:"numeric",month:"short",year:"numeric"})+" at ")+ud.toLocaleTimeString("en-IN",{hour:"numeric",minute:"2-digit"})+(sameDay(rr.updatedAt)?".":". Call the shop to confirm today's rate.")+(rr.note?" "+rr.note:"")}
+  else rw.textContent=state.ratesState==="loading"?"Loading today's rate.":state.ratesState==="off"?"The rate can't be shown right now. Call the shop for today's rate.":"Today's rate has not been entered yet.";
+  var st=$("#strip-rates"),r=state.rates;st.textContent="";
+  var have=r?METALS.filter(function(m){return Number(r[m[0]])>0}):[];
+  if(have.length){
+    have.forEach(function(m){var s=el("span",{text:m[1]+" "});s.appendChild(el("b",{text:inr(r[m[0]])}));s.appendChild(document.createTextNode(" "+m[3]));st.appendChild(s)});
+    if(r.updatedAt)st.appendChild(el("span",{text:sameDay(r.updatedAt)?"Updated today":"Last entered "+new Date(r.updatedAt).toLocaleDateString("en-IN",{day:"numeric",month:"short"})}));
+  }else st.appendChild(el("span",{text:state.ratesState==="loading"?"Loading today's rate.":state.ratesState==="off"?"Call the shop for today's rate.":"Today's rate has not been entered yet."}));
+  calc();if(typeof renderHomeBoard==="function")renderHomeBoard();
+}
+
+/* ---------- calculator ---------- */
+$("#go-calc").addEventListener("click",function(){var c=$("#calc");c.scrollIntoView({behavior:matchMedia("(prefers-reduced-motion: reduce)").matches?"auto":"smooth",block:"center"});$("#c-wt").focus({preventScroll:true})});
+function calc(){
+  var out=$("#calc-out");out.textContent="";
+  var k=$("#c-metal").value,m=METALS.filter(function(x){return x[0]===k})[0],r=state.rates;
+  if(!r||!(Number(r[k])>0)){out.appendChild(el("span",{class:"muted",text:"Waiting for today's "+m[1]+" rate."}));return}
+  var wt=Math.max(0,parseFloat($("#c-wt").value)||0),mk=Math.max(0,parseFloat($("#c-mk").value)||0),gst=Math.max(0,parseFloat($("#c-gst").value)||0);
+  var metal=r[k]/m[4]*wt,making=metal*mk/100,tax=(metal+making)*gst/100;
+  [[m[1]+", "+wt+" g",metal],["Making charge, "+mk+"%",making],["GST, "+gst+"%",tax]].forEach(function(row){out.appendChild(el("span",{text:row[0]}));out.appendChild(el("span",{text:inr(row[1])}))});
+  out.appendChild(el("span",{class:"total",text:"Estimate"}));out.appendChild(el("span",{class:"total",text:inr(metal+making+tax)}));
+}
+$("#calc").addEventListener("input",calc);$("#calc").addEventListener("submit",function(e){e.preventDefault()});
+
+/* ---------- shop details ---------- */
+function digits(s){var d=String(s||"").replace(/\D/g,"");if(d.length===10)d="91"+d;return d}
+function waLink(text){var d=digits(state.details.whatsapp||state.details.phone);return d.length>=11?"https://wa.me/"+d+"?text="+encodeURIComponent(text||"Hello Khedikar Jewellers, I have a question."):null}
+function mapLink(){var d=state.details;if(/^https:\/\//.test(d.mapUrl||""))return d.mapUrl;if(d.address)return "https://www.google.com/maps/search/?api=1&query="+encodeURIComponent("Khedikar Jewellers "+d.address);return null}
+var FICON={Owner:'<circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.4 3.6-8 8-8s8 3.6 8 8"/>',Phone:'<path d="M5 3h4l2 5-2.5 1.5a11 11 0 0 0 6 6L16 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 5a2 2 0 0 1 2-2z"/>',WhatsApp:'<path d="M4 20l1.3-4A8 8 0 1 1 8 18.7z"/><path d="M9 9.5c.5 2.5 2.5 4.5 5 5"/>',Email:'<rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/>',Address:'<path d="M12 21s-7-6.4-7-11.5A7 7 0 0 1 19 9.5C19 14.6 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/>',Timings:'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>'};
+function fact(dl,label,val,missing){var dt=el("dt");if(dl.classList.contains("ifacts")&&FICON[label]){var sv=document.createElementNS("http://www.w3.org/2000/svg","svg");sv.setAttribute("viewBox","0 0 24 24");sv.setAttribute("aria-hidden","true");sv.innerHTML=FICON[label];dt.appendChild(sv)}dt.appendChild(document.createTextNode(label));dl.appendChild(dt);dl.appendChild(val?el("dd",{text:String(val)}):el("dd",{class:"todo",text:missing}))}
+function renderDetails(){
+  var d=state.details;
+  $$("[data-facts]").forEach(function(dl){
+    dl.textContent="";
+    if(dl.getAttribute("data-facts")==="visit"){
+      fact(dl,"Address",d.address,"Address not added yet");
+      fact(dl,"Timings",d.hours,"Timings not added yet");
+      fact(dl,"Phone",d.phone,"Phone number not added yet");
+    }else{
+      fact(dl,"Owner",d.owner,"Owner's name not added yet");
+      fact(dl,"Phone",d.phone,"Phone number not added yet");
+      fact(dl,"WhatsApp",d.whatsapp||d.phone,"WhatsApp number not added yet");
+      fact(dl,"Email",d.email,"Email not added yet");
+    }
+  });
+  $("#about-text").textContent=d.about||DEFAULT_ABOUT;
+  var wa=waLink();
+  $$("[data-wa],#msg-top").forEach(function(a){if(wa){a.href=wa;a.target="_blank";a.rel="noopener"}else{a.href="#about";a.removeAttribute("target")}});
+  var mp=mapLink();
+  $$("[data-map]").forEach(function(a){a.hidden=!mp;if(mp){a.href=mp;a.target="_blank"}});
+  $("[data-foot]").textContent=d.phone?"Call "+d.phone:"";
+  if(typeof renderOpen==="function")renderOpen();
+  var miss={address:"Address not added yet",hours:"Timings not added yet",owner:"Owner's name not added yet",phone:"Phone number not added yet",email:"Email not added yet"};
+  $$("[data-f]").forEach(function(li){var k=li.getAttribute("data-f");li.textContent=d[k]||miss[k];li.className=d[k]?"":"todo"});
+  if(state.canEdit&&!$("#det-form").dataset.filled){["owner","phone","whatsapp","email","hours","mapUrl","address","about"].forEach(function(k){$("#d-"+k).value=d[k]||""});if(Object.keys(d).length)$("#det-form").dataset.filled="1"}
+}
+
+/* ---------- collection + catalogue ---------- */
+var CATS=[["all","All designs"],["necklace","Necklaces and haar"],["mangal","Mangalsutra"],["bangle","Bangles"],["earring","Earrings and nath"],["ring","Rings"],["silver","Silver"]];
+var ITEMS=[
+ ["Thushi","ठुशी","necklace","Close-fitting choker of tightly strung gold beads.","img/thushi.jpg"],
+ ["Kolhapuri saaj","कोल्हापुरी साज","necklace","Necklace of small symbolic pendants around a central stone.","img/saaj.jpg"],
+ ["Mohan mala","मोहन माळ","necklace","Long multi-strand chain of round gold beads.","img/mohan.jpg"],
+ ["Laxmi haar","लक्ष्मी हार","necklace","Long haar of coins stamped with Goddess Laxmi.","img/laxmi.jpg"],
+ ["Putli haar","पुतळी हार","necklace","Flat gold coins strung on silk thread.","img/putli.jpg"],
+ ["Vati mangalsutra","वाटी मंगळसूत्र","mangal","Black beads with two gold vatis, short or long.","img/vati.jpg"],
+ ["Daily wear mangalsutra","मंगळसूत्र","mangal","Light chain with a small pendant for everyday use.","img/daily-mangal.jpg"],
+ ["Tode","तोडे","bangle","Thick carved bangles, usually worn as a pair.","img/tode.jpg"],
+ ["Patlya","पाटल्या","bangle","Broad flat bangles worn with green glass chuda.","img/patlya.jpg"],
+ ["Bajuband","बाजूबंद","bangle","Armlet for weddings and festivals.","img/bajuband.jpg"],
+ ["Nath","नथ","earring","Pearl and stone nose ring, clip-on or pierced.","img/nath.jpg"],
+ ["Bugadi","बुगडी","earring","Small studs for the upper ear.","img/bugadi.jpg"],
+ ["Jhumke","झुमके","earring","Bell-shaped drop earrings in several sizes.","img/jhumke.jpg"],
+ ["Ladies ring","अंगठी","ring","Plain, stone-set and name rings.","img/ladies-ring.jpg"],
+ ["Gents ring","अंगठी","ring","Heavier bands, with or without a stone.","img/gents-ring.jpg"],
+ ["Painjan","पैंजण","silver","Silver anklets, plain or with ghungroo.","img/painjan.jpg"],
+ ["Jodvi","जोडवी","silver","Silver toe rings in pairs.","img/jodvi.jpg"],
+ ["Pooja articles","पूजेची भांडी","silver","Silver diyas, bowls, coins and idols for gifting.","img/pooja.jpg"]
+];
+var ICON={necklace:"i-necklace",mangal:"i-mangal",bangle:"i-bangle",earring:"i-earring",ring:"i-ring",silver:"i-silver"};
+function icon(id){var s=document.createElementNS("http://www.w3.org/2000/svg","svg");s.setAttribute("viewBox","0 0 64 64");s.setAttribute("aria-hidden","true");var u=document.createElementNS("http://www.w3.org/2000/svg","use");u.setAttribute("href","#"+id);s.appendChild(u);return s}
+var catFilter="all";
+function renderCat(){
+  renderCatInto("#cat-chips","#cat-items",0);renderCatInto("#home-chips","#home-items",4);
+}
+function renderCatInto(chipSel,boxSel,max){
+  var chips=$(chipSel);chips.textContent="";
+  CATS.forEach(function(c){var b=el("button",{class:"chip",type:"button","aria-pressed":String(catFilter===c[0]),text:c[1]});b.addEventListener("click",function(){catFilter=c[0];renderCat()});chips.appendChild(b)});
+  var box=$(boxSel);box.textContent="";
+  var list=ITEMS.filter(function(i){return catFilter==="all"||i[2]===catFilter});
+  if(max){if(catFilter==="all"){var seen={};list=list.filter(function(i){if(seen[i[2]])return false;seen[i[2]]=1;return true})}list=list.slice(0,max)}
+  list.forEach(function(i){
+    var card=el("div",{class:"item"});
+    var pic=el("div",{class:"pic photo"});pic.appendChild(el("img",{src:i[4],alt:i[0]+" (sample image)",loading:"lazy",width:"512",height:"640"}));pic.appendChild(el("span",{class:"tag",text:"Sample image"}));card.appendChild(pic);
+    card.appendChild(el("h3",{text:i[0]}));card.appendChild(el("span",{class:"mrn",lang:"mr",text:i[1]}));
+    card.appendChild(el("p",{text:i[3]}));
+    var q="Hello, I would like to see "+i[0]+" designs. Please share photos and price.";
+    var wa=waLink(q),a;
+    if(wa){a=el("a",{class:"btn small ghost",href:wa,target:"_blank",rel:"noopener",text:"Ask about this design"})}
+    else{a=el("button",{class:"btn small ghost",type:"button",text:"Ask about this design"});a.addEventListener("click",function(){openChat();ask("Tell me about "+i[0])})}
+    card.appendChild(a);box.appendChild(card);
+  });
+}
+var COLLS=[
+ ["Mangalsutras","i-mangal","mangal","Vati mangalsutra in short and long lengths, and light pendants for everyday wear.","img/vati.jpg"],
+ ["Necklaces and bridal sets","i-necklace","necklace","Thushi, Kolhapuri saaj, mohan mala and Laxmi haar, chosen together for the wedding day.","img/saaj.jpg"],
+ ["Nath and earrings","i-earring","earring","Traditional pearl nath, bugadi and jhumke in several sizes.","img/nath.jpg"],
+ ["Bangles and tode","i-bangle","bangle","Patlya, tode and bajuband in plain and carved work.","img/tode.jpg"],
+ ["Rings","i-ring","ring","Plain bands, stone-set and name rings for ladies and gents.","img/ladies-ring.jpg"],
+ ["Silver","i-silver","silver","Painjan, jodvi, pooja articles and gifts for a naming ceremony or housewarming.","img/painjan.jpg"]
+];
+(function(){var box=$("#coll-list");box.className="coll-grid";COLLS.forEach(function(c){
+  var card=el("figure",{class:"shot ccard","data-slot":"coll-"+c[2],"data-alt":c[0]+" at Khedikar Jewellers"});
+  var pic=el("div",{class:"shot-pic"});pic.appendChild(el("img",{src:c[4],alt:c[0]+" (sample image)",loading:"lazy"}));pic.appendChild(el("span",{class:"tag",text:"Sample image"}));card.appendChild(pic);
+  var cap=el("figcaption");cap.appendChild(el("h3",{text:c[0]}));cap.appendChild(el("p",{class:"muted",text:c[3]}));
+  var a=el("a",{class:"btn ghost small",href:"#catalogue",text:"See designs",style:"align-self:flex-start"});a.addEventListener("click",function(){catFilter=c[2];renderCat()});cap.appendChild(a);
+  var up=el("label",{class:"up",hidden:"",text:"Owner: add or change this photo"});up.appendChild(el("input",{type:"file",accept:"image/*",id:"up-coll-"+c[2]}));cap.appendChild(up);
+  cap.appendChild(el("span",{class:"msg",role:"status"}));
+  card.appendChild(cap);box.appendChild(card)})})();
+
+/* ---------- reviews ---------- */
+var TOPICS={quality:"Jewellery quality",store:"Store experience",service:"Customer service"},rvFilter="all";
+function stars(n){n=Math.max(0,Math.min(5,Math.round(n)));return "★★★★★".slice(0,n)+"☆☆☆☆☆".slice(0,5-n)}
+function fmtDate(iso){return iso?new Date(iso).toLocaleDateString("en-IN",{day:"numeric",month:"short",year:"numeric"}):""}
+function renderReviews(){
+  var rs=state.reviews,n=rs.length;
+  var avg=n?rs.reduce(function(a,r){return a+r.rating},0)/n:0;
+  $("#rv-avg").textContent=n?avg.toFixed(1):"–";
+  $("#rv-stars").textContent=stars(avg);
+  $("#rev-summary").textContent=n?"Based on "+n+(n===1?" review":" reviews"):(db?"No reviews yet":"Reviews can't be loaded right now");
+  var bars=$("#rv-bars");bars.textContent="";
+  [5,4,3,2,1].forEach(function(k){
+    var c=rs.filter(function(r){return r.rating===k}).length,pct=n?Math.round(c/n*100):0;
+    var row=el("div",{class:"rv-bar"});row.appendChild(el("span",{text:k+" ★"}));
+    var track=el("div",{class:"rv-track"});var fill=el("i");fill.style.width=pct+"%";track.appendChild(fill);row.appendChild(track);
+    row.appendChild(el("span",{class:"muted",text:c+(c===1?" review":" reviews")}));bars.appendChild(row);
+  });
+  var chips=$("#rv-chips");chips.textContent="";
+  [["all","All reviews"]].concat(Object.keys(TOPICS).map(function(k){return [k,TOPICS[k]]})).forEach(function(t){
+    var c=t[0]==="all"?n:rs.filter(function(r){return r.topic===t[0]}).length;
+    var b=el("button",{class:"chip",type:"button","aria-pressed":String(rvFilter===t[0]),text:t[1]+" ("+c+")"});
+    b.addEventListener("click",function(){rvFilter=t[0];renderReviews()});chips.appendChild(b);
+  });
+  var list=$("#rev-list");list.textContent="";
+  var shown=rs.filter(function(r){return rvFilter==="all"||r.topic===rvFilter});
+  if(!shown.length){list.appendChild(el("div",{class:"rv-card rv-empty",text:n?"No reviews on this topic yet.":"No reviews yet. Your review will be the first one customers see."}));return}
+  shown.forEach(function(r){
+    var name=state.names[r.id]||"Customer";
+    var card=el("article",{class:"rv-card"});
+    card.appendChild(el("div",{class:"rv-ava","aria-hidden":"true",text:(name.trim()[0]||"C").toUpperCase()}));
+    var body=el("div",{class:"rv-body"});
+    var head=el("div",{class:"rv-head"});
+    var who=el("div");who.appendChild(el("b",{text:name}));
+    if(r.item)who.appendChild(el("div",{class:"muted rv-meta",text:"Purchased: "+r.item}));
+    head.appendChild(who);
+    var sc=el("div",{class:"rv-right"});
+    sc.appendChild(el("span",{class:"rv-stars sm","aria-label":r.rating+" out of 5",text:stars(r.rating)+" "}));
+    sc.lastChild.appendChild(el("b",{text:r.rating.toFixed(1)}));
+    sc.appendChild(el("div",{class:"muted rv-meta",text:fmtDate(r.createdAt)}));
+    head.appendChild(sc);body.appendChild(head);
+    if(r.topic&&TOPICS[r.topic])body.appendChild(el("span",{class:"pill",text:TOPICS[r.topic]}));
+    body.appendChild(el("p",{text:r.text}));
+    if(r.reply){var rp=el("div",{class:"rv-reply"});rp.appendChild(el("b",{text:"Reply from "+(state.details.owner||"Khedikar Jewellers")}));rp.appendChild(el("p",{text:r.reply}));body.appendChild(rp)}
+    if(state.canEdit){
+      var acts=el("div",{class:"row"});
+      var rb=el("button",{class:"chip",type:"button",text:r.reply?"Edit reply":"Reply"});
+      var del=el("button",{class:"chip",type:"button",text:"Remove review"});
+      rb.addEventListener("click",function(){
+        if(body.querySelector(".rv-replyform"))return;
+        var f=el("form",{class:"rv-replyform stack",style:"gap:8px"});
+        var ta=el("textarea",{maxlength:"400","aria-label":"Your reply",id:"reply-"+r.id});ta.value=r.reply||"";f.appendChild(ta);
+        var row=el("div",{class:"row"});row.appendChild(el("button",{class:"btn small",type:"submit",text:"Save reply"}));
+        var m=el("span",{class:"msg",role:"status"});row.appendChild(m);f.appendChild(row);
+        f.addEventListener("submit",function(e){e.preventDefault();m.textContent="Saving.";
+          db.doc("reviews/"+r.id).update({reply:ta.value.trim()}).then(function(){m.textContent="Reply saved."}).catch(function(){m.textContent="Reply not saved. Try again."})});
+        body.appendChild(f);ta.focus();
+      });
+      del.addEventListener("click",function(){del.disabled=true;db.doc("reviews/"+r.id).delete().catch(function(){del.disabled=false})});
+      acts.appendChild(rb);acts.appendChild(del);body.appendChild(acts);
+    }
+    card.appendChild(body);list.appendChild(card);
+  });
+}
+function resolveNames(){
+  if(!user||!user.profiles)return;var ids=state.reviews.map(function(r){return r.id}).filter(function(i){return !(i in state.names)});if(!ids.length)return;
+  Promise.resolve(user.profiles(ids)).then(function(ps){ids.forEach(function(i){state.names[i]=(ps&&ps[i]&&ps[i].name)||"Customer"});renderReviews()}).catch(function(){});
+}
+$("#rev-text").addEventListener("input",function(){$("#rv-count").textContent=this.value.length+" / 600"});
+$$("input[name=rating]").forEach(function(i){i.addEventListener("change",function(){$("#rv-picked").textContent=i.value+" out of 5"})});
+$("#rev-form").addEventListener("submit",function(e){
+  e.preventDefault();var msg=$("#rev-msg"),btn=e.target.querySelector("button[type=submit]");
+  var text=$("#rev-text").value.trim(),picked=e.target.querySelector("input[name=rating]:checked");
+  var topic=(e.target.querySelector("input[name=topic]:checked")||{}).value||"quality";
+  if(!picked){msg.textContent="Choose a star rating first.";return}
+  if(!text){msg.textContent="Write a few words about your experience.";return}
+  if(!db||!state.uid){msg.textContent="Sign in to Claude to post a review.";return}
+  btn.disabled=true;msg.textContent="Posting.";
+  db.doc("reviews/"+state.uid).set({rating:Number(picked.value),topic:topic,item:$("#rev-item").value.trim(),text:text,createdAt:new Date().toISOString()})
+    .then(function(){msg.textContent="Posted. Thank you.";$("#rev-text").value="";$("#rev-item").value="";$("#rv-count").textContent="0 / 600"})
+    .catch(function(){msg.textContent="Your account can read this page but can't post to it. Ask the shop for Contributor access."})
+    .then(function(){btn.disabled=false});
+});
+
+/* ---------- owner forms ---------- */
+$("#rate-form").addEventListener("submit",function(e){
+  e.preventDefault();var msg=$("#rate-msg"),btn=e.target.querySelector("button[type=submit]");if(!db)return;
+  var cur=state.rates||{},next={updatedAt:new Date().toISOString(),note:$("#r-note").value.trim()};
+  METALS.forEach(function(m){next[m[0]]=Math.max(0,Number($("#r-"+m[0]).value)||0)});
+  var prev={};METALS.forEach(function(m){prev[m[0]]=(cur.updatedAt&&sameDay(cur.updatedAt)&&cur.prev?cur.prev[m[0]]:cur[m[0]])||0});
+  next.prev=prev;
+  btn.disabled=true;msg.textContent="Saving.";
+  db.doc("site/rates").set(next).then(function(){msg.textContent="Saved today's rate."}).catch(function(err){msg.textContent="Not saved: "+((err&&err.message)||"try again.")}).then(function(){btn.disabled=false});
+});
+$("#det-form").addEventListener("submit",function(e){
+  e.preventDefault();var msg=$("#det-msg"),btn=e.target.querySelector("button[type=submit]");if(!db)return;
+  var d={};["owner","phone","whatsapp","email","hours","mapUrl","address","about"].forEach(function(k){d[k]=$("#d-"+k).value.trim()});
+  btn.disabled=true;msg.textContent="Saving.";
+  db.doc("site/details").set(d).then(function(){msg.textContent="Saved shop details."}).catch(function(err){msg.textContent="Not saved: "+((err&&err.message)||"try again.")}).then(function(){btn.disabled=false});
+});
+
+/* ---------- chat ---------- */
+var history=[],busy=false;
+function bubble(who,text){var b=el("div",{class:"bub "+who,text:text});$("#chat-log").appendChild(b);$("#chat-log").scrollTop=1e6;return b}
+function openChat(){var c=$("#chat");c.classList.add("on");if(!c.dataset.started){c.dataset.started="1";bubble("shop","Namaskar. Ask about today's rate, timings, the address, or any design.")}$("#chat-in").focus()}
+$$("[data-open-chat]").forEach(function(b){b.addEventListener("click",function(){$("#chat").classList.contains("on")&&b.classList.contains("chat-fab")?$("#chat").classList.remove("on"):openChat()})});
+$("#chat-close").addEventListener("click",function(){$("#chat").classList.remove("on")});
+function rateLine(){var r=state.rates;if(!r)return "Today's rate has not been entered yet. Please call the shop.";
+  var parts=METALS.filter(function(m){return Number(r[m[0]])>0}).map(function(m){return m[1]+": "+inr(r[m[0]])+" "+m[3]});
+  var d=r.updatedAt?new Date(r.updatedAt):null;
+  return parts.join("\n")+(d?"\n"+(sameDay(r.updatedAt)?"Updated today.":"Last entered on "+d.toLocaleDateString("en-IN",{day:"numeric",month:"short"})+", so please confirm with the shop."):"")}
+function contactLine(){var d=state.details,p=d.whatsapp||d.phone;return p?"Message or call the shop on "+p+".":"The shop's number is not on the site yet. Please visit the showroom."}
+function localAnswer(q){
+  var t=q.toLowerCase(),d=state.details;
+  if(/rate|bhav|भाव|price of (gold|silver)|gold today|silver today|22k|24k|18k/.test(t))return rateLine();
+  if(/time|timing|open|close|hours|sunday|holiday|वेळ/.test(t))return d.hours?"Timings: "+d.hours:"Timings are not on the site yet. "+contactLine();
+  if(/address|location|where|map|direction|पत्ता/.test(t))return d.address?"Address: "+d.address+(mapLink()?"\nUse the Google Maps button on the About us tab for directions.":""):"The address is not on the site yet. "+contactLine();
+  if(/phone|call|number|contact|whatsapp|owner|email/.test(t))return (d.owner?"Owner: "+d.owner+"\n":"")+contactLine()+(d.email?"\nEmail: "+d.email:"");
+  if(/making|charge|majuri|मजुरी|exchange|old gold|buy ?back|hallmark|emi|scheme|discount|repair|custom|order/.test(t))return "That depends on the piece, so the shop will give you the exact answer. "+contactLine();
+  return null;
+}
+function ask(q){
+  if(busy)return;bubble("me",q);history.push({role:"user",content:q});
+  var a=localAnswer(q);
+  if(a||!sample){a=a||("I can't answer that here. "+contactLine());bubble("shop",a);history.push({role:"assistant",content:a});return}
+  busy=true;var b=bubble("shop","Typing.");
+  var facts={shop:"Khedikar Jewellers",details:state.details,todaysRate:rateLine(),designs:ITEMS.map(function(i){return i[0]+": "+i[3]})};
+  var intro="You answer customer questions on the website of Khedikar Jewellers, a jewellery shop in India. Use only the facts below. Never invent prices, making charges, offers, stock, policies or contact details; if the facts don't cover it, say the shop will confirm and give the contact line. Reply in the customer's language, in at most three short sentences, plain text.\nFACTS: "+JSON.stringify(facts)+"\nCONTACT LINE: "+contactLine();
+  var msgs=history.slice(-8).map(function(m,i){return i===0?{role:m.role,content:m.content}:m});
+  while(msgs.length&&msgs[0].role!=="user")msgs.shift();
+  msgs[0]={role:"user",content:intro+"\n\nCustomer: "+msgs[0].content};
+  sample(msgs,{modelTier:"quick",cache:false,onText:function(p){b.textContent=p.text||"Typing."}})
+    .then(function(r){var t=(r&&r.text)||"Please contact the shop. "+contactLine();b.textContent=t;history.push({role:"assistant",content:t})})
+    .catch(function(){var t="I can't answer that right now. "+contactLine();b.textContent=t;history.push({role:"assistant",content:t})})
+    .then(function(){busy=false;$("#chat-log").scrollTop=1e6});
+}
+$("#chat-form").addEventListener("submit",function(e){e.preventDefault();var i=$("#chat-in"),q=i.value.trim();if(!q)return;i.value="";ask(q)});
+["Today's rate","Shop timings","Address","Making charges","Old gold exchange"].forEach(function(q){var c=el("button",{class:"chip",type:"button",text:q});c.addEventListener("click",function(){ask(q)});$("#chat-quick").appendChild(c)});
+
+/* ---------- showroom photos ---------- */
+var assets=null;state.photos={};
+function renderPhotos(){
+  $$(".shot").forEach(function(f){
+    var slot=f.getAttribute("data-slot"),id=state.photos[slot],pic=$(".shot-pic",f);
+    if(id&&/^[\w.~:@+-]+$/.test(id)){if(pic.dataset.id!==id){pic.textContent="";pic.appendChild(el("img",{src:"/_blob/"+id,alt:f.getAttribute("data-alt")||(slot==="front"?"Khedikar Jewellers showroom from the street":"Inside the Khedikar Jewellers showroom")}));pic.dataset.id=id}}
+    $(".up",f).hidden=!(state.canEdit&&assets&&db);
+  });
+  $$("[data-addr]").forEach(function(s){s.textContent=state.details.address||""});
+  var fid=state.photos.front;$$("[data-front-photo]").forEach(function(b){if(fid&&/^[\w.~:@+-]+$/.test(fid)&&b.dataset.id!==fid){b.textContent="";b.appendChild(el("img",{src:"/_blob/"+fid,alt:"Khedikar Jewellers showroom"}));b.dataset.id=fid}});
+}
+document.addEventListener("change",function(ev){var inp=ev.target;if(!(inp&&inp.type==="file"&&inp.closest(".shot")))return;(function(){
+  var file=inp.files&&inp.files[0],f=inp.closest(".shot"),msg=$(".msg",f),slot=f.getAttribute("data-slot");if(!file||!assets||!db)return;
+  msg.textContent="Uploading photo.";inp.disabled=true;
+  assets.upload(file).then(function(r){var next=Object.assign({},state.photos);next[slot]=r.id;return db.doc("site/photos").set(next)})
+    .then(function(){msg.textContent="Photo saved."}).catch(function(e){msg.textContent="Photo not saved: "+((e&&e.message)||"try a smaller image.")})
+    .then(function(){inp.disabled=false;inp.value=""});
+})()});
+
+/* ---------- home: rate board, gallery, quick estimate, open status ---------- */
+var BARS={gold:'<svg class="bar" viewBox="0 0 38 24" aria-hidden="true"><path d="M8 9h22l5 11H3z" fill="#E7B54A"/><path d="M8 9h22l-2 3H10z" fill="#F7DC8C"/><path d="M3 20h32" stroke="#A97A1E" stroke-width="1.5"/></svg>',silver:'<svg class="bar" viewBox="0 0 38 24" aria-hidden="true"><path d="M8 9h22l5 11H3z" fill="#C9CED6"/><path d="M8 9h22l-2 3H10z" fill="#EEF1F5"/><path d="M3 20h32" stroke="#8B93A0" stroke-width="1.5"/></svg>'};
+var MR={g24:"सोने २४ कॅरेट",g22:"सोने २२ कॅरेट",g18:"सोने १८ कॅरेट",silver:"चांदी"};
+function goCalc(k){location.hash="#rate";setTimeout(function(){$("#c-metal").value=k;calc();var c=$("#calc");c.scrollIntoView({block:"center"});$("#c-wt").focus({preventScroll:true})},60)}
+function renderHomeBoard(){
+  var rows=$("#hb-rows");if(!rows)return;rows.textContent="";var r=state.rates;
+  METALS.forEach(function(m){
+    var has=r&&Number(r[m[0]])>0;
+    var b=el("button",{class:"hb-row",type:"button","aria-label":m[1]+(has?", "+inr(r[m[0]])+" "+m[3]:", rate not entered")+". Open price calculator"});
+    b.insertAdjacentHTML("beforeend",BARS[m[0]==="silver"?"silver":"gold"]);
+    var nm=el("span",{class:"nm"});nm.appendChild(el("b",{text:m[1]}));nm.appendChild(el("small",{lang:"mr",text:MR[m[0]]}));b.appendChild(nm);
+    var pr=el("span",{class:"pr"});pr.appendChild(el("b",{text:has?inr(r[m[0]]):"—"}));
+    var sm=el("small",{text:m[3]});
+    if(has&&r.prev&&Number(r.prev[m[0]])>0){var d=r[m[0]]-r.prev[m[0]];if(d){sm.appendChild(document.createTextNode(", "));sm.appendChild(el("span",{class:d>0?"up":"dn",text:(d>0?"up ":"down ")+inr(Math.abs(d))}))}}
+    pr.appendChild(sm);b.appendChild(pr);
+    b.insertAdjacentHTML("beforeend",'<svg class="chev" viewBox="0 0 16 16" aria-hidden="true"><path d="M6 3l5 5-5 5"/></svg>');
+    b.addEventListener("click",function(){goCalc(m[0])});rows.appendChild(b);
+  });
+  var st=$("#hb-status"),ft=$("#hb-foot");st.className="hb-status";
+  if(r&&r.updatedAt){var d=new Date(r.updatedAt),t=d.toLocaleDateString("en-IN",{day:"numeric",month:"short",year:"numeric"})+", "+d.toLocaleTimeString("en-IN",{hour:"numeric",minute:"2-digit"});
+    if(sameDay(r.updatedAt)){st.textContent="Updated today";st.classList.add("ok");ft.textContent="Entered "+t+". Tap a rate to work out a price."}
+    else{st.textContent="Not updated today";st.classList.add("old");ft.textContent="Last entered "+t+". Call the shop to confirm today's rate."}
+  }else{st.textContent=state.ratesState==="loading"?"Loading":"Not entered";ft.textContent=state.ratesState==="loading"?"Loading today's rate.":"Today's rate is not on the site yet. Call the shop."}
+  renderQE();
+}
+/* gallery */
+var GAL=[["Laxmi haar","necklace","img/laxmi.jpg"],["Kolhapuri saaj","necklace","img/saaj.jpg"],["Jhumke","earring","img/jhumke.jpg"],["Tode","bangle","img/tode.jpg"],["Nath","earring","img/nath.jpg"],["Vati mangalsutra","mangal","img/vati.jpg"]],gi=0,gTimer=null;
+(function(){var f=$("#hg-frame"),dots=$("#hg-dots");
+  GAL.forEach(function(g,i){var im=el("img",{src:g[2],alt:g[0]+" (sample image)",loading:i?"lazy":"eager"});f.appendChild(im);
+    var d=el("button",{type:"button","aria-label":"Show "+g[0]});d.addEventListener("click",function(){showG(i);restartG()});dots.appendChild(d)});
+  f.appendChild(el("span",{class:"tag",text:"Sample image"}));
+  $("#hg-cap").addEventListener("click",function(){catFilter=GAL[gi][1];renderCat()});
+  f.addEventListener("click",function(){catFilter=GAL[gi][1];renderCat();location.hash="#catalogue"});f.style.cursor="pointer";
+  var g=$("#hm-gallery");g.addEventListener("mouseenter",function(){clearInterval(gTimer)});g.addEventListener("mouseleave",restartG);
+  showG(0);restartG();
+})();
+function showG(i){gi=i;$$("#hg-frame img").forEach(function(im,j){im.classList.toggle("on",j===i)});$$("#hg-dots button").forEach(function(d,j){d.setAttribute("aria-current",String(j===i))});$("#hg-cap").textContent=GAL[i][0]+", see similar designs"}
+function restartG(){clearInterval(gTimer);if(matchMedia("(prefers-reduced-motion: reduce)").matches)return;gTimer=setInterval(function(){showG((gi+1)%GAL.length)},4500)}
+/* quick estimate */
+var qeMetal="g22";
+(function(){var seg=$("#qe-metal");METALS.forEach(function(m){var b=el("button",{type:"button",role:"radio","aria-checked":String(m[0]===qeMetal),text:m[1]});b.addEventListener("click",function(){qeMetal=m[0];$$("#qe-metal button").forEach(function(x){x.setAttribute("aria-checked",String(x===b))});renderQE()});seg.appendChild(b)});
+  $("#qe-wt").addEventListener("input",renderQE);$("#qe").addEventListener("submit",function(e){e.preventDefault()});
+  $("#qe-more").addEventListener("click",function(){var w=$("#qe-wt").value;goCalc(qeMetal);setTimeout(function(){$("#c-wt").value=w;calc();$("#c-mk").focus()},120)});
+})();
+function renderQE(){var w=parseFloat($("#qe-wt").value)||0;$("#qe-wt-out").textContent=w+" g";var r=state.rates,m=METALS.filter(function(x){return x[0]===qeMetal})[0];
+  $("#qe-total").textContent=r&&Number(r[qeMetal])>0?inr(r[qeMetal]/m[4]*w*1.03):"Rate not entered"}
+/* open now */
+function renderOpen(){var pill=$("#open-pill");var h=String(state.details.hours||"");var mm=h.toLowerCase().match(/(\d{1,2})(?:[:.](\d{2}))?\s*(am|pm)\s*(?:to|-|–)\s*(\d{1,2})(?:[:.](\d{2}))?\s*(am|pm)/);
+  if(!mm){pill.hidden=true;return}
+  function mins(hh,mi,ap){hh=+hh%12+(ap==="pm"?12:0);return hh*60+(+mi||0)}
+  var o=mins(mm[1],mm[2],mm[3]),c=mins(mm[4],mm[5],mm[6]),n=new Date(),now=n.getHours()*60+n.getMinutes();
+  var open=now>=o&&now<c;pill.hidden=false;pill.className="open-pill"+(open?"":" shut");
+  pill.textContent=open?"Open now, closes "+mm[4]+(mm[5]?":"+mm[5]:"")+" "+mm[6]:"Closed now, opens "+mm[1]+(mm[2]?":"+mm[2]:"")+" "+mm[3]}
+setInterval(renderOpen,60000);
+
+/* ---------- first paint, then live data ---------- */
+renderBoards();renderDetails();renderCat();renderReviews();
+
+function start(){
+  var use=window.claude&&window.claude.use;
+  if(!use){state.ratesState="off";renderBoards();renderReviews();return}
+  use("sample").then(function(s){sample=s}).catch(function(){});
+  Promise.all([use("db"),use("user")]).then(function(res){
+    db=res[0];user=res[1];
+    if(!db){state.ratesState="off";renderBoards();renderReviews();return}
+    var timer=setTimeout(function(){if(state.ratesState==="loading"){state.ratesState="off";renderBoards()}},10000);
+    db.doc("site/rates").onSnapshot(function(s){
+      if(!s.metadata.fromCache)clearTimeout(timer);
+      state.rates=s.exists?s.data():null;state.ratesState="ready";renderBoards();
+      if(state.canEdit&&state.rates&&!$("#rate-form").dataset.filled){METALS.forEach(function(m){$("#r-"+m[0]).value=state.rates[m[0]]||""});$("#r-note").value=state.rates.note||"";$("#rate-form").dataset.filled="1"}
+    },function(){clearTimeout(timer);state.ratesState="off";renderBoards()});
+    db.doc("site/details").onSnapshot(function(s){state.details=s.exists?Object.assign({},s.data()):{};renderDetails();renderCat();renderPhotos()},function(){});
+    db.doc("site/photos").onSnapshot(function(s){state.photos=s.exists?Object.assign({},s.data()):{};renderPhotos()},function(){});
+    use("assets").then(function(a){assets=a;renderPhotos()}).catch(function(){});
+    db.collection("reviews").onSnapshot(function(q){
+      state.reviews=q.docs.map(function(d){var x=d.data()||{};return {id:d.id,rating:Math.max(1,Math.min(5,Math.round(Number(x.rating)||5))),topic:TOPICS[x.topic]?x.topic:"",item:String(x.item||"").slice(0,60),reply:String(x.reply||"").slice(0,400),text:String(x.text||"").slice(0,600),createdAt:x.createdAt}})
+        .filter(function(r){return r.text}).sort(function(a,b){return String(b.createdAt||"").localeCompare(String(a.createdAt||""))});
+      renderReviews();resolveNames();
+    },function(){renderReviews()});
+    if(user){
+      Promise.resolve(user.canEdit()).then(function(ok){state.canEdit=!!ok;if(state.canEdit){$("#rate-form").hidden=false;$("#det-form").hidden=false;renderDetails();renderReviews();renderPhotos();
+        if(state.rates){METALS.forEach(function(m){$("#r-"+m[0]).value=state.rates[m[0]]||""});$("#r-note").value=state.rates.note||"";$("#rate-form").dataset.filled="1"}}}).catch(function(){});
+      Promise.resolve(user.id()).then(function(id){state.uid=id}).catch(function(){});
+    }
+  }).catch(function(){state.ratesState="off";renderBoards()});
+}
+start();
+})();
+</script>
+</body>
+</html>

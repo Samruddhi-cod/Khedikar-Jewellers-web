@@ -1,0 +1,2 @@
+-- AlterEnum
+ALTER TYPE "RateKey" ADD VALUE 'GOLD_20K' BEFORE 'GOLD_18K';

@@ -1,0 +1,397 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum Role {
+  CUSTOMER
+  ADMIN
+}
+
+enum MetalType {
+  GOLD
+  SILVER
+  OTHER
+}
+
+enum MakingChargeType {
+  PERCENT
+  FLAT
+}
+
+enum RateKey {
+  GOLD_24K
+  GOLD_22K
+  GOLD_20K
+  GOLD_18K
+  SILVER
+}
+
+enum OrderStatus {
+  PENDING_PAYMENT
+  PAID
+  CONFIRMED
+  PROCESSING
+  READY
+  COMPLETED
+  CANCELLED
+  PAYMENT_FAILED
+}
+
+enum EnquiryType {
+  PRODUCT
+  CUSTOM
+  QUOTATION
+  GENERAL
+}
+
+enum EnquiryStatus {
+  NEW
+  IN_PROGRESS
+  RESOLVED
+  CLOSED
+}
+
+enum ReviewStatus {
+  PENDING
+  APPROVED
+  REJECTED
+}
+
+enum ReviewTopic {
+  QUALITY
+  STORE
+  SERVICE
+}
+
+/// Customer accounts. Admin logins live in `Admin` (separate table, separate cookie).
+model User {
+  id           String   @id @default(cuid())
+  name         String
+  email        String   @unique
+  phone        String?
+  passwordHash String
+  role         Role     @default(CUSTOMER)
+  isActive     Boolean  @default(true)
+  address      String?
+  city         String?
+  pincode      String?
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  cart      Cart?
+  wishlist  Wishlist?
+  orders    Order[]
+  enquiries Enquiry[]
+  reviews   Review[]
+}
+
+model Admin {
+  id           String    @id @default(cuid())
+  name         String
+  email        String    @unique
+  passwordHash String
+  isActive     Boolean   @default(true)
+  lastLoginAt  DateTime?
+  createdAt    DateTime  @default(now())
+  updatedAt    DateTime  @updatedAt
+
+  rateHistory RateHistory[]
+  replies     ReviewReply[]
+}
+
+model Category {
+  id          String   @id @default(cuid())
+  name        String   @unique
+  nameMr      String?
+  slug        String   @unique
+  description String?
+  imageUrl    String?
+  sortOrder   Int      @default(0)
+  isActive    Boolean  @default(true)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  products Product[]
+}
+
+model Product {
+  id               String           @id @default(cuid())
+  sku              String           @unique
+  name             String
+  nameMr           String?
+  slug             String           @unique
+  description      String
+  categoryId       String
+  metalType        MetalType        @default(GOLD)
+  /// Gold: 24, 22, 20, 18. Null for silver / unspecified.
+  purityKarat      Int?
+  /// Free text purity label, e.g. "925 sterling".
+  purityLabel      String?
+  /// Net weight in grams. Null means "weight not entered yet" => price on request.
+  weightGrams      Decimal?         @db.Decimal(10, 3)
+  makingChargeType MakingChargeType @default(PERCENT)
+  /// Percent of metal value (PERCENT) or rupees (FLAT). Null => making charge not set.
+  makingCharge     Decimal?         @db.Decimal(10, 2)
+  /// Optional fixed price override (e.g. pooja articles). If set, it is used instead of the rate formula.
+  fixedPrice       Decimal?         @db.Decimal(12, 2)
+  inStock          Boolean          @default(true)
+  stockQuantity    Int              @default(1)
+  isFeatured       Boolean          @default(false)
+  isActive         Boolean          @default(true)
+  createdAt        DateTime         @default(now())
+  updatedAt        DateTime         @updatedAt
+
+  category      Category       @relation(fields: [categoryId], references: [id])
+  images        ProductImage[]
+  cartItems     CartItem[]
+  wishlistItems WishlistItem[]
+  orderItems    OrderItem[]
+  enquiries     Enquiry[]
+
+  @@index([categoryId])
+  @@index([isActive, isFeatured])
+  @@index([metalType])
+}
+
+model ProductImage {
+  id        String   @id @default(cuid())
+  productId String
+  url       String
+  publicId  String?
+  alt       String?
+  sortOrder Int      @default(0)
+  createdAt DateTime @default(now())
+
+  product Product @relation(fields: [productId], references: [id], onDelete: Cascade)
+
+  @@index([productId])
+}
+
+/// Current rate per metal key. One row per RateKey.
+model MetalRate {
+  id           String   @id @default(cuid())
+  key          RateKey  @unique
+  /// GOLD_*: rupees per 10 g. SILVER: rupees per kg.
+  rate         Decimal  @db.Decimal(12, 2)
+  previousRate Decimal? @db.Decimal(12, 2)
+  note         String?
+  updatedAt    DateTime @default(now())
+}
+
+/// Append-only log of every rate entry.
+model RateHistory {
+  id        String   @id @default(cuid())
+  key       RateKey
+  rate      Decimal  @db.Decimal(12, 2)
+  note      String?
+  adminId   String?
+  createdAt DateTime @default(now())
+
+  admin Admin? @relation(fields: [adminId], references: [id], onDelete: SetNull)
+
+  @@index([key, createdAt])
+}
+
+model Cart {
+  id        String   @id @default(cuid())
+  userId    String   @unique
+  updatedAt DateTime @updatedAt
+  createdAt DateTime @default(now())
+
+  user  User       @relation(fields: [userId], references: [id], onDelete: Cascade)
+  items CartItem[]
+}
+
+model CartItem {
+  id        String   @id @default(cuid())
+  cartId    String
+  productId String
+  quantity  Int      @default(1)
+  note      String?
+  createdAt DateTime @default(now())
+
+  cart    Cart    @relation(fields: [cartId], references: [id], onDelete: Cascade)
+  product Product @relation(fields: [productId], references: [id], onDelete: Cascade)
+
+  @@unique([cartId, productId])
+}
+
+model Wishlist {
+  id        String   @id @default(cuid())
+  userId    String   @unique
+  createdAt DateTime @default(now())
+
+  user  User           @relation(fields: [userId], references: [id], onDelete: Cascade)
+  items WishlistItem[]
+}
+
+model WishlistItem {
+  id         String   @id @default(cuid())
+  wishlistId String
+  productId  String
+  createdAt  DateTime @default(now())
+
+  wishlist Wishlist @relation(fields: [wishlistId], references: [id], onDelete: Cascade)
+  product  Product  @relation(fields: [productId], references: [id], onDelete: Cascade)
+
+  @@unique([wishlistId, productId])
+}
+
+model Order {
+  id                String      @id @default(cuid())
+  orderNumber       String      @unique
+  userId            String
+  status            OrderStatus @default(PENDING_PAYMENT)
+  subtotal          Decimal     @db.Decimal(12, 2)
+  total             Decimal     @db.Decimal(12, 2)
+  currency          String      @default("INR")
+  shippingName      String
+  shippingPhone     String
+  shippingAddress   String
+  shippingCity      String
+  shippingPincode   String
+  customerNote      String?
+  adminNote         String?
+  razorpayOrderId   String?     @unique
+  razorpayPaymentId String?     @unique
+  paidAt            DateTime?
+  createdAt         DateTime    @default(now())
+  updatedAt         DateTime    @updatedAt
+
+  user  User        @relation(fields: [userId], references: [id])
+  items OrderItem[]
+
+  @@index([userId, createdAt])
+  @@index([status])
+}
+
+model OrderItem {
+  id          String   @id @default(cuid())
+  orderId     String
+  productId   String?
+  productName String
+  sku         String
+  quantity    Int
+  /// Unit price frozen at order time, with the rate used.
+  unitPrice   Decimal  @db.Decimal(12, 2)
+  rateUsed    Decimal? @db.Decimal(12, 2)
+
+  order   Order    @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  product Product? @relation(fields: [productId], references: [id], onDelete: SetNull)
+
+  @@index([orderId])
+}
+
+model Enquiry {
+  id        String        @id @default(cuid())
+  type      EnquiryType   @default(GENERAL)
+  status    EnquiryStatus @default(NEW)
+  userId    String?
+  productId String?
+  name      String
+  phone     String
+  email     String?
+  message   String
+  /// Snapshot of cart lines for quotation requests.
+  details   Json?
+  adminNote String?
+  createdAt DateTime      @default(now())
+  updatedAt DateTime      @updatedAt
+
+  user    User?    @relation(fields: [userId], references: [id], onDelete: SetNull)
+  product Product? @relation(fields: [productId], references: [id], onDelete: SetNull)
+
+  @@index([status, createdAt])
+  @@index([userId])
+}
+
+model Review {
+  id         String       @id @default(cuid())
+  userId     String
+  rating     Int
+  topic      ReviewTopic  @default(QUALITY)
+  categoryId String?
+  itemBought String?
+  body       String
+  status     ReviewStatus @default(PENDING)
+  createdAt  DateTime     @default(now())
+  updatedAt  DateTime     @updatedAt
+
+  user    User          @relation(fields: [userId], references: [id], onDelete: Cascade)
+  replies ReviewReply[]
+
+  /// One review per customer.
+  @@unique([userId])
+  @@index([status, createdAt])
+}
+
+model ReviewReply {
+  id        String   @id @default(cuid())
+  reviewId  String
+  adminId   String?
+  body      String
+  createdAt DateTime @default(now())
+
+  review Review @relation(fields: [reviewId], references: [id], onDelete: Cascade)
+  admin  Admin? @relation(fields: [adminId], references: [id], onDelete: SetNull)
+
+  @@index([reviewId])
+}
+
+/// Singleton row (id = "shop").
+model ShopSettings {
+  id                String   @id @default("shop")
+  shopName          String   @default("Khedikar Jewellers")
+  shopNameMr        String   @default("खेडीकर ज्वेलर्स")
+  ownerName         String?
+  phone             String?
+  whatsapp          String?
+  email             String?
+  address           String?
+  city              String   @default("Sakoli")
+  openingHours      String?
+  mapUrl            String?
+  mapEmbedUrl       String?
+  about             String?
+  defaultGstPercent Decimal  @default(3) @db.Decimal(5, 2)
+  /// Hallmarking (BIS/HUID) charge per gold piece, before its own GST. Applied to gold items only.
+  hallmarkCharge    Decimal  @default(75) @db.Decimal(10, 2)
+  /// GST on the hallmarking charge (service GST, usually 18%).
+  hallmarkGstPercent Decimal @default(18) @db.Decimal(5, 2)
+  heroTitle         String?
+  heroSubtitle      String?
+  promoText         String?
+  updatedAt         DateTime @updatedAt
+}
+
+model ContentBlock {
+  id        String   @id @default(cuid())
+  /// BANNER | GALLERY | PROMO | SHOWROOM
+  kind      String
+  title     String?
+  subtitle  String?
+  imageUrl  String?
+  linkUrl   String?
+  sortOrder Int      @default(0)
+  isActive  Boolean  @default(true)
+  createdAt DateTime @default(now())
+
+  @@index([kind, isActive, sortOrder])
+}
+
+model ContactMessage {
+  id        String   @id @default(cuid())
+  name      String
+  phone     String?
+  email     String?
+  message   String
+  isRead    Boolean  @default(false)
+  createdAt DateTime @default(now())
+
+  @@index([isRead, createdAt])
+}
