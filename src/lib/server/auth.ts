@@ -23,8 +23,12 @@ type Kind = "customer" | "admin";
 const TTL: Record<Kind, number> = { customer: 60 * 60 * 24 * 14, admin: 60 * 60 * 12 };
 const COOKIE: Record<Kind, string> = { customer: CUSTOMER_COOKIE, admin: ADMIN_COOKIE };
 
+/** Marks an admin session as issued only after password + emailed code. Required everywhere admin access is checked. */
+export const ADMIN_AMR = "pwd+otp";
+
+/** Customer sessions: after password login. Admin sessions: ONLY from the OTP verify route (see admin-otp.ts). */
 export async function createSession(kind: Kind, id: string) {
-  const token = await new SignJWT({ kind })
+  const token = await new SignJWT(kind === "admin" ? { kind, amr: ADMIN_AMR } : { kind })
     .setProtectedHeader({ alg: "HS256" })
     .setSubject(id)
     .setIssuedAt()
@@ -48,7 +52,10 @@ async function readSubject(kind: Kind): Promise<string | null> {
   if (!token) return null;
   try {
     const { payload } = await jwtVerify(token, secret(), { algorithms: ["HS256"] });
-    return payload.kind === kind && typeof payload.sub === "string" ? payload.sub : null;
+    if (payload.kind !== kind || typeof payload.sub !== "string") return null;
+    // Admin tokens without the OTP mark (e.g. issued before 2-step login existed) are rejected.
+    if (kind === "admin" && payload.amr !== ADMIN_AMR) return null;
+    return payload.sub;
   } catch {
     return null;
   }

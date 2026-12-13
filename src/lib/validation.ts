@@ -169,4 +169,5 @@ export const contentBlockSchema = z.object({
 });
 
 export const adminLoginSchema = loginSchema;
+export const otpSchema = z.object({ code: z.string().trim().regex(/^\d{6}$/, "Enter the 6-digit code") });
 export const replySchema = z.object({ body: text(800).min(2) });

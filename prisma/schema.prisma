@@ -100,8 +100,28 @@ model Admin {
   createdAt    DateTime  @default(now())
   updatedAt    DateTime  @updatedAt
 
-  rateHistory RateHistory[]
-  replies     ReviewReply[]
+  rateHistory     RateHistory[]
+  replies         ReviewReply[]
+  loginChallenges AdminLoginChallenge[]
+}
+
+/// Second login step for admins: a 6-digit code emailed after the password is accepted.
+/// Only a keyed hash of the code is stored. A row is usable once, for 5 minutes, with at most 5 wrong tries.
+model AdminLoginChallenge {
+  id            String    @id @default(cuid())
+  adminId       String
+  admin         Admin     @relation(fields: [adminId], references: [id], onDelete: Cascade)
+  /// HMAC-SHA256(server key, challengeId + ":" + code) — never the code itself.
+  codeHash      String
+  expiresAt     DateTime
+  attempts      Int       @default(0)
+  sendCount     Int       @default(1)
+  lastSentAt    DateTime  @default(now())
+  consumedAt    DateTime?
+  invalidatedAt DateTime?
+  createdAt     DateTime  @default(now())
+
+  @@index([adminId, createdAt])
 }
 
 model Category {

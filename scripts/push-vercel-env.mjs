@@ -1,5 +1,5 @@
 // Sends the secret settings to the linked Vercel project (Production), without printing them.
-//   DATABASE_URL      <- from .env.production.local (filled earlier with scripts/set-live-env.mjs)
+//   DATABASE_URL      <- from .env.live.local (filled earlier with scripts/set-live-env.mjs)
 //   AUTH_SECRET       <- a fresh random value made here
 //   CLOUDINARY_*      <- asked for (hidden); press Enter to skip
 // Run: node scripts/push-vercel-env.mjs   (after `npx vercel login` and `npx vercel link`)
@@ -37,10 +37,10 @@ function setVar(name, value) {
   return ok;
 }
 
-const live = readEnvFile(".env.production.local");
+const live = readEnvFile(".env.live.local");
 const db = live.DATABASE_URL || "";
 if (!/^postgres(ql)?:\/\/\S+@\S+/.test(db)) {
-  console.error("No valid DATABASE_URL in .env.production.local. Run: node scripts/set-live-env.mjs");
+  console.error("No valid DATABASE_URL in .env.live.local. Run: node scripts/set-live-env.mjs");
   process.exit(1);
 }
 

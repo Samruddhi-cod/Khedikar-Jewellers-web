@@ -1,9 +1,9 @@
-// Asks for the live database link and admin login, and saves them to .env.production.local
+// Asks for the live database link and admin login, and saves them to .env.live.local
 // (git-ignored, stays on this computer). Run: node scripts/set-live-env.mjs
 import fs from "node:fs";
 import readline from "node:readline";
 
-const FILE = ".env.production.local";
+const FILE = ".env.live.local";
 
 function ask(question, hidden = false) {
   return new Promise((resolve) => {

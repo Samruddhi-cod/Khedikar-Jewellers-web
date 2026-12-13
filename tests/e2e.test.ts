@@ -15,7 +15,10 @@ const RUN = Date.now().toString(36);
 const prisma = new PrismaClient();
 /** Product test: 10 g 22K at ₹71,000/10 g, 10% making, 3% GST, plus the shop's hallmarking (gold). */
 let expectedTotal = 0;
-test.after(() => prisma.$disconnect());
+test.after(async () => {
+  await prisma.adminLoginChallenge.deleteMany({ where: { createdAt: { gte: new Date(Number.parseInt(RUN, 36)) } } });
+  await prisma.$disconnect();
+});
 async function computeExpected() {
   const shop = await prisma.shopSettings.findUnique({ where: { id: "shop" } });
   const hc = Number(shop?.hallmarkCharge ?? 0), hg = Number(shop?.hallmarkGstPercent ?? 0);
@@ -59,6 +62,15 @@ test("admin login rejects bad password and accepts the real one", async () => {
   assert.equal((await admin.req("/api/admin/auth/login", "POST", { email: process.env.ADMIN_EMAIL, password: "wrong-password" })).status, 401);
   const r = await admin.req("/api/admin/auth/login", "POST", { email: process.env.ADMIN_EMAIL, password: process.env.ADMIN_PASSWORD });
   assert.equal(r.status, 200);
+  assert.equal(r.json.otpRequired, true, "password alone is not enough");
+  assert.equal((await admin.req("/admin")).status, 307);
+  // Step 2: the emailed code. Only its hash is stored, so plant a known code as if we had read the email.
+  const a = await prisma.admin.findUniqueOrThrow({ where: { email: String(process.env.ADMIN_EMAIL).toLowerCase() } });
+  const ch = await prisma.adminLoginChallenge.findFirstOrThrow({ where: { adminId: a.id }, orderBy: { createdAt: "desc" } });
+  const own = process.env.OTP_SECRET;
+  const key = own && own.length >= 32 ? Buffer.from(own) : crypto.createHmac("sha256", process.env.AUTH_SECRET!).update("khedikar/admin-otp/v1").digest();
+  await prisma.adminLoginChallenge.update({ where: { id: ch.id }, data: { codeHash: crypto.createHmac("sha256", key).update(`${ch.id}:246810`).digest("hex") } });
+  assert.equal((await admin.req("/api/admin/auth/otp/verify", "POST", { code: "246810" })).status, 200);
   assert.equal((await admin.req("/admin")).status, 200);
 });
 
@@ -90,7 +102,7 @@ test("rates: calculator refuses until a rate exists, then uses DB rates", async 
 
   assert.equal((await admin.req("/api/admin/rates", "POST", {})).status, 400);
   assert.equal((await admin.req("/api/admin/rates", "POST", { GOLD_22K: -5 })).status, 400);
-  const save = await admin.req("/api/admin/rates", "POST", { GOLD_24K: 76000, GOLD_22K: 70000, GOLD_18K: 57000, SILVER: 90000, note: "e2e" });
+  const save = await admin.req("/api/admin/rates", "POST", { GOLD_24K: 76000, GOLD_22K: 70000, GOLD_20K: 63500, GOLD_18K: 57000, SILVER: 90000, note: "e2e" });
   assert.equal(save.status, 200);
 
   const rates = (await anon.req("/api/rates")).json;

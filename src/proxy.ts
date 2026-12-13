@@ -7,14 +7,15 @@ import { jwtVerify } from "jose";
  */
 export async function proxy(req: NextRequest) {
   const { pathname } = req.nextUrl;
-  if (!pathname.startsWith("/admin") || pathname === "/admin/login") return NextResponse.next();
+  // The login page and the emailed-code page are the only admin pages reachable without a full session.
+  if (!pathname.startsWith("/admin") || pathname === "/admin/login" || pathname === "/admin/login/verify") return NextResponse.next();
 
   const token = req.cookies.get("kj_admin")?.value;
   let ok = false;
   if (token && process.env.AUTH_SECRET) {
     try {
       const { payload } = await jwtVerify(token, new TextEncoder().encode(process.env.AUTH_SECRET), { algorithms: ["HS256"] });
-      ok = payload.kind === "admin";
+      ok = payload.kind === "admin" && payload.amr === "pwd+otp"; // password + emailed code
     } catch { /* invalid or expired */ }
   }
   if (!ok) {
