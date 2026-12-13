@@ -131,7 +131,7 @@ const rateField = z.preprocess(
   z.number().positive("Must be more than 0").max(100000000).optional(),
 );
 export const ratesSchema = z
-  .object({ GOLD_24K: rateField, GOLD_22K: rateField, GOLD_20K: rateField, GOLD_18K: rateField, SILVER: rateField, note: optText(120), confirmWarnings: z.boolean().optional() })
+  .object({ GOLD_24K: rateField, GOLD_22K: rateField, GOLD_20K: rateField, GOLD_18K: rateField, SILVER: rateField, note: optText(120) })
   .refine((r) => r.GOLD_24K || r.GOLD_22K || r.GOLD_20K || r.GOLD_18K || r.SILVER, { message: "Enter at least one rate" });
 
 export const settingsSchema = z.object({

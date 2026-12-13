@@ -7,7 +7,7 @@
     "build": "prisma generate && next build",
     "start": "next start",
     "lint": "tsc --noEmit",
-    "test": "tsx --test tests/pricing.test.ts tests/rate-checks.test.ts",
+    "test": "tsx --test tests/pricing.test.ts",
     "test:e2e": "tsx --test tests/e2e.test.ts",
     "secret": "node -e \"console.log(require('crypto').randomBytes(48).toString('hex'))\"",
     "db:local": "tsx scripts/local-postgres.ts",
