@@ -90,7 +90,10 @@ test("rates: calculator refuses until a rate exists, then uses DB rates", async 
 
   assert.equal((await admin.req("/api/admin/rates", "POST", {})).status, 400);
   assert.equal((await admin.req("/api/admin/rates", "POST", { GOLD_22K: -5 })).status, 400);
-  const save = await admin.req("/api/admin/rates", "POST", { GOLD_24K: 76000, GOLD_22K: 70000, GOLD_18K: 57000, SILVER: 90000, note: "e2e" });
+  // Unusual rates are held back until the admin confirms them.
+  const slip = await admin.req("/api/admin/rates", "POST", { GOLD_24K: 4569, note: "e2e" });
+  assert.equal(slip.status, 409); assert.match(slip.json.fields.GOLD_24K, /too low/);
+  const save = await admin.req("/api/admin/rates", "POST", { GOLD_24K: 76000, GOLD_22K: 70000, GOLD_18K: 57000, SILVER: 90000, note: "e2e", confirmWarnings: true });
   assert.equal(save.status, 200);
 
   const rates = (await anon.req("/api/rates")).json;
@@ -103,7 +106,7 @@ test("rates: calculator refuses until a rate exists, then uses DB rates", async 
   assert.equal((await anon.req("/api/calculator", "POST", { metal: "GOLD_22K", weight: -1, makingPercent: 10, gstPercent: 3 })).status, 400);
 
   // second update records previous rate + history
-  await admin.req("/api/admin/rates", "POST", { GOLD_22K: 71000 });
+  await admin.req("/api/admin/rates", "POST", { GOLD_22K: 71000, confirmWarnings: true });
   const r2 = (await anon.req("/api/rates")).json.rows.find((r: any) => r.key === "GOLD_22K");
   assert.equal(r2.rate, 71000); assert.equal(r2.previousRate, 70000); assert.equal(r2.change, 1000);
   const html = (await anon.req("/rates")).text;
