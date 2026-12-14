@@ -28,7 +28,7 @@ export function BillBreakdown({
   const rows: { n: number; label: string; note: string; value: number }[] = [
     { n: 1, label: `${metalLabel} price (today's rate)`, note: `${b.weight} g × ${inr(b.ratePerGram, 2)}/g`, value: b.metal },
     { n: 2, label: `GST (${b.gstPercent}%)`, note: "on metal value + making charges", value: b.gst },
-    { n: 3, label: "Making charges", note: makingFlat || b.makingPercent == null ? "flat amount" : `${b.makingPercent}% of metal value`, value: b.making },
+    { n: 3, label: "Making charges", note: b.makingPerGram != null ? `${inr(b.makingPerGram)} per gram × ${b.weight} g` : makingFlat || b.makingPercent == null ? "flat amount" : `${b.makingPercent}% of metal value`, value: b.making },
   ];
 
   return (

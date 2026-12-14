@@ -42,12 +42,21 @@ export const passwordChangeSchema = z.object({ current: z.string().min(1).max(10
 export const calcSchema = z.object({
   metal: z.enum(["GOLD_24K", "GOLD_22K", "GOLD_20K", "GOLD_18K", "SILVER"]),
   weight: z.coerce.number({ error: "Enter the weight" }).positive("Weight must be more than 0").max(100000, "Weight is too large"),
-  makingPercent: z.coerce.number().min(0, "Cannot be negative").max(100, "Making charge cannot exceed 100%"),
+  /** Gold: making charge as % of metal value. */
+  makingPercent: z.coerce.number({ error: "Enter the making charge" }).min(0, "Cannot be negative").max(100, "Making charge cannot exceed 100%").optional(),
+  /** Silver: making charge in ₹ per gram (e.g. ₹100/g → 2 g = ₹200). */
+  makingPerGram: z.coerce.number({ error: "Enter the making charge" }).min(0, "Cannot be negative").max(100000, "Making charge is too large").optional(),
   gstPercent: z.coerce.number().min(0, "Cannot be negative").max(30, "GST cannot exceed 30%"),
   /** Add the shop's hallmarking charge (+ its GST). Gold only; ignored for silver. */
   includeHallmark: z.boolean().default(true),
   /** Number of gold pieces — hallmarking is charged on each piece. */
   pieces: z.coerce.number({ message: "Enter the number of pieces" }).int("Whole pieces only").min(1, "At least 1 piece").max(100, "Up to 100 pieces").default(1),
+}).superRefine((d, ctx) => {
+  if (d.metal === "SILVER") {
+    if (d.makingPerGram == null && d.makingPercent == null) ctx.addIssue({ code: "custom", path: ["makingPerGram"], message: "Enter the making charge per gram" });
+  } else if (d.makingPercent == null) {
+    ctx.addIssue({ code: "custom", path: ["makingPercent"], message: "Enter the making charge" });
+  }
 });
 
 export const enquirySchema = z.object({

@@ -4,7 +4,7 @@
  *
  *   Metal price  = rate per gram × weight
  *   GST          = (Metal + Making) × GST% / 100
- *   Making       = Metal × making% / 100   (or a flat rupee amount)
+ *   Making       = Metal × making% / 100   (or ₹ per gram × weight, e.g. silver; or a flat rupee amount)
  *   Hallmarking  = pieces × (charge + charge × hallmark GST% / 100)   (per gold piece)
  *   Final        = Metal + GST + Making + Hallmarking
  */
@@ -60,6 +60,8 @@ export type Breakdown = {
   gstPercent: number;
   gst: number;
   makingPercent: number | null;
+  /** Set when making is charged per gram (₹/g × weight), e.g. silver in the calculator. */
+  makingPerGram: number | null;
   making: number;
   hallmark: HallmarkLine | null;
   total: number;
@@ -81,13 +83,18 @@ export function computeBreakdown(args: {
   weight: number;
   makingPercent?: number;
   makingFlat?: number;
+  /** Making charge in ₹ per gram of metal (takes priority over makingPercent). */
+  makingPerGram?: number;
   gstPercent: number;
   /** Hallmarking per piece (normally gold only). `pieces` defaults to 1. Omit/null for none. */
   hallmark?: { charge: number; gstPercent: number; pieces?: number } | null;
 }): Breakdown {
   const rpg = ratePerGram(args.key, args.rate);
   const metal = rpg * args.weight;
-  const making = args.makingFlat != null ? args.makingFlat : (metal * (args.makingPercent ?? 0)) / 100;
+  const making =
+    args.makingFlat != null ? args.makingFlat
+    : args.makingPerGram != null ? args.makingPerGram * args.weight
+    : (metal * (args.makingPercent ?? 0)) / 100;
   const gst = ((metal + making) * args.gstPercent) / 100;
   const hallmark = args.hallmark ? hallmarkLine(args.hallmark.charge, args.hallmark.gstPercent, args.hallmark.pieces ?? 1) : null;
   return {
@@ -96,7 +103,8 @@ export function computeBreakdown(args: {
     metal: r2(metal),
     gstPercent: args.gstPercent,
     gst: r2(gst),
-    makingPercent: args.makingFlat != null ? null : (args.makingPercent ?? 0),
+    makingPercent: args.makingFlat != null || args.makingPerGram != null ? null : (args.makingPercent ?? 0),
+    makingPerGram: args.makingFlat == null && args.makingPerGram != null ? args.makingPerGram : null,
     making: r2(making),
     hallmark,
     total: r2(metal + gst + making + (hallmark?.total ?? 0)),

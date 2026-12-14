@@ -15,6 +15,7 @@ export function Calculator({ rates, defaultGst, hallmark }: { rates: R[]; defaul
   const [karat, setKarat] = useState("22");
   const [weight, setWeight] = useState("10");
   const [making, setMaking] = useState("10");
+  const [makingPerGram, setMakingPerGram] = useState("100");
   const [gst, setGst] = useState(String(defaultGst));
   const [withHallmark, setWithHallmark] = useState(hallmark.charge > 0);
   const [pieces, setPieces] = useState("1");
@@ -29,7 +30,7 @@ export function Calculator({ rates, defaultGst, hallmark }: { rates: R[]; defaul
   async function calc(e: React.FormEvent) {
     e.preventDefault();
     setServerErr(null); setOut(null);
-    const parsed = calcSchema.safeParse({ metal: key, weight, makingPercent: making, gstPercent: gst, includeHallmark: metal === "GOLD" && withHallmark, pieces });
+    const parsed = calcSchema.safeParse({ metal: key, weight, ...(metal === "SILVER" ? { makingPerGram } : { makingPercent: making }), gstPercent: gst, includeHallmark: metal === "GOLD" && withHallmark, pieces });
     if (!parsed.success) {
       const m: Record<string, string> = {};
       for (const i of parsed.error.issues) m[String(i.path[0])] ??= i.message;
@@ -73,11 +74,20 @@ export function Calculator({ rates, defaultGst, hallmark }: { rates: R[]; defaul
             {errors.weight && <p className="err">{errors.weight}</p>}
             <p className="help">All pieces together.</p>
           </div>
-          <div>
-            <label htmlFor="m" className="label">Making charge (%)</label>
-            <input id="m" className="field" inputMode="decimal" value={making} onChange={(e) => setMaking(e.target.value)} aria-invalid={!!errors.makingPercent} />
-            {errors.makingPercent && <p className="err">{errors.makingPercent}</p>}
-          </div>
+          {metal === "SILVER" ? (
+            <div>
+              <label htmlFor="mg" className="label">Making charge (₹ per gram)</label>
+              <input id="mg" className="field" inputMode="decimal" value={makingPerGram} onChange={(e) => setMakingPerGram(e.target.value)} aria-invalid={!!errors.makingPerGram} />
+              {errors.makingPerGram && <p className="err">{errors.makingPerGram}</p>}
+              <p className="help">Charged on every gram, e.g. ₹100/g × 2 g = ₹200.</p>
+            </div>
+          ) : (
+            <div>
+              <label htmlFor="m" className="label">Making charge (%)</label>
+              <input id="m" className="field" inputMode="decimal" value={making} onChange={(e) => setMaking(e.target.value)} aria-invalid={!!errors.makingPercent} />
+              {errors.makingPercent && <p className="err">{errors.makingPercent}</p>}
+            </div>
+          )}
         </div>
         <div>
           <label htmlFor="g" className="label">GST (%)</label>

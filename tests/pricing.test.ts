@@ -92,3 +92,19 @@ test("whatsapp link uses the configured number only", () => {
   assert.equal(whatsappLink("", "hi"), null);
   assert.equal(whatsappLink("98765 43210", "hi there"), "https://wa.me/919876543210?text=hi%20there");
 });
+
+test("silver making charge is per gram (₹100/g: 1 g = ₹100, 2 g = ₹200)", () => {
+  for (const [w, expected] of [[1, 100], [2, 200], [12.5, 1250]] as const) {
+    const b = computeBreakdown({ key: "SILVER", rate: 90000, weight: w, makingPerGram: 100, gstPercent: 3 });
+    assert.equal(b.making, expected);
+    assert.equal(b.makingPerGram, 100);
+    assert.equal(b.makingPercent, null);
+    // GST on (metal + making); metal = 90 ₹/g × w
+    assert.equal(b.gst, Math.round((90 * w + expected) * 0.03 * 100) / 100);
+    assert.equal(b.total, Math.round((90 * w + expected + b.gst) * 100) / 100);
+  }
+  assert.equal(calcSchema.safeParse({ metal: "SILVER", weight: 2, makingPerGram: "100", gstPercent: 3 }).success, true);
+  assert.equal(calcSchema.safeParse({ metal: "SILVER", weight: 2, gstPercent: 3 }).success, false, "needs a making charge");
+  assert.equal(calcSchema.safeParse({ metal: "SILVER", weight: 2, makingPerGram: -5, gstPercent: 3 }).success, false);
+  assert.equal(calcSchema.safeParse({ metal: "GOLD_22K", weight: 2, makingPerGram: 100, gstPercent: 3 }).success, false, "gold still needs %");
+});

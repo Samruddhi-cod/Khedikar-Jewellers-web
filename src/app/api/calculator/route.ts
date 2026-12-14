@@ -14,7 +14,8 @@ export const POST = route({ limit: [60, 60] }, async ({ body }) => {
     key: d.metal,
     rate: row.rate,
     weight: d.weight,
-    makingPercent: d.makingPercent,
+    // Silver: ₹ per gram × weight. Gold: % of metal value.
+    ...(d.metal === "SILVER" && d.makingPerGram != null ? { makingPerGram: d.makingPerGram } : { makingPercent: d.makingPercent ?? 0 }),
     gstPercent: d.gstPercent,
     hallmark: d.includeHallmark && d.metal !== "SILVER" ? { charge: shop.hallmarkCharge, gstPercent: shop.hallmarkGstPercent, pieces: d.pieces } : null,
   });
