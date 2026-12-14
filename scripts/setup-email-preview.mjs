@@ -51,12 +51,25 @@ const live = readEnvFile(".env.live.local");
 if (!live.DATABASE_URL || !live.ADMIN_EMAIL) fail(".env.live.local needs DATABASE_URL and ADMIN_EMAIL (run node scripts/set-live-env.mjs).");
 
 console.log("\nAdmin sign-in codes — preview setup. Typing of secrets is hidden.\n");
-const previewDb = await ask("1) Neon PREVIEW branch connection string: ", { hidden: true });
-if (!/^postgres(ql)?:\/\/\S+@\S+/.test(previewDb)) fail("That doesn't look like a postgres:// connection string.");
-if (host(previewDb) === host(live.DATABASE_URL)) fail("That is the LIVE database. Create a separate branch in Neon (Branches → New branch) and use its connection string.");
+// Describe what was pasted without revealing it (length + first 3 characters only).
+const hint = (v) => (v ? `got ${v.length} characters starting with "${v.slice(0, 3)}"` : "got nothing — the paste may not have worked");
+async function askUntil(question, check) {
+  for (let i = 0; i < 3; i++) {
+    const v = (await ask(question, { hidden: true })).replace(/^psql\s+/, "").replace(/^'(.*)'$/, "$1").trim();
+    const problem = check(v);
+    if (!problem) { console.log(`   ✓ ${hint(v).replace(/ starting.*/, "")}`); return v; }
+    console.log(`   ✗ ${problem} (${hint(v)}). Copy it again and paste with right-click, then Enter.`);
+  }
+  fail("Stopped after 3 tries. Nothing was changed.");
+}
 
-const resendKey = await ask("2) Resend API key (starts with re_): ", { hidden: true });
-if (!/^re_\w{10,}/.test(resendKey)) fail("That doesn't look like a Resend API key.");
+const previewDb = await askUntil("1) Neon PREVIEW branch connection string: ", (v) =>
+  !/^postgres(ql)?:\/\/\S+@\S+/.test(v) ? "That isn't a postgresql:// connection string"
+  : host(v) === host(live.DATABASE_URL) ? "That is the LIVE (production) database — pick the preview branch in Neon's Connect window"
+  : null);
+
+const resendKey = await askUntil("2) Resend API key (starts with re_): ", (v) =>
+  !/^re_[A-Za-z0-9_-]{8,}$/.test(v) ? "That isn't a Resend API key" : null);
 
 const from = await ask('3) Sender [Khedikar Jewellers <security@khedikarjewellers.com>]: ', { fallback: "Khedikar Jewellers <security@khedikarjewellers.com>" });
 const adminEmail = (await ask("4) Inbox for admin sign-in codes [khedikarrupesh@gmail.com]: ", { fallback: "khedikarrupesh@gmail.com" })).toLowerCase();
